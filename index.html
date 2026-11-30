@@ -1,0 +1,222 @@
+<!doctype html>
+<!-- CV Generator Web (c) 2026 Muhammad Zaini - GPL-3.0-or-later. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CV Generator — Web</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<style>
+  :root {
+    --bg: #1b1b1b;
+    --panel: #242424;
+    --border: #3a3a3a;
+    --text: #d9d9d9;
+    --heading: #fafafa;
+    --muted: #8f8f8f;
+    --accent: #fed001;
+    --err: #ff6b6b;
+    --ok: #7ed957;
+    --font: "DM Sans", "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: 14px; line-height: 1.5;
+    display: flex; flex-direction: column;
+  }
+
+  header {
+    display: flex; align-items: baseline; gap: 14px;
+    padding: 12px 18px; background: var(--panel);
+    border-bottom: 2px solid var(--accent); flex: none;
+  }
+  header h1 { font-size: 17px; color: var(--heading); letter-spacing: .2px; }
+  header h1 span { color: var(--accent); }
+  header p { color: var(--muted); font-size: 12.5px; }
+  header .badge {
+    margin-left: auto; font-size: 11px; color: var(--muted);
+    border: 1px solid var(--border); border-radius: 999px; padding: 2px 10px;
+  }
+
+  main { flex: 1; display: flex; min-height: 0; }
+
+  /* ---------- Sidebar ---------- */
+  aside {
+    width: 400px; flex: none; display: flex; flex-direction: column;
+    background: var(--panel); border-right: 1px solid var(--border);
+    min-height: 0;
+  }
+  .actions {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+    padding: 14px; border-bottom: 1px solid var(--border);
+  }
+  button, .filebtn {
+    font: inherit; font-size: 13px; font-weight: 600;
+    background: #2e2e2e; color: var(--text);
+    border: 1px solid var(--border); border-radius: 7px;
+    padding: 8px 10px; cursor: pointer; text-align: center;
+    transition: border-color .15s, background .15s;
+  }
+  button:hover, .filebtn:hover { border-color: var(--accent); }
+  button.primary {
+    grid-column: 1 / -1; background: var(--accent); color: #1b1b1b;
+    border-color: var(--accent); font-weight: 700; font-size: 14px; padding: 11px;
+  }
+  button.primary:hover { filter: brightness(1.08); }
+  .filebtn { display: block; }
+  .filebtn input { display: none; }
+
+  .tabs { display: flex; border-bottom: 1px solid var(--border); flex: none; }
+  .tabs button {
+    flex: 1; border: 0; border-radius: 0; background: transparent;
+    color: var(--muted); padding: 10px; font-weight: 600;
+    border-bottom: 2px solid transparent;
+  }
+  .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
+
+  .pane { flex: 1; min-height: 0; display: none; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto; }
+  .pane.active { display: flex; }
+
+  /* Theme controls */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
+  .field input[type="text"], .field input[type="number"] {
+    font: inherit; background: #1b1b1b; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; width: 100%;
+  }
+  .field input[type="color"] {
+    height: 36px; width: 100%; padding: 2px; cursor: pointer;
+    background: #1b1b1b; border: 1px solid var(--border); border-radius: 6px;
+  }
+  .field input:focus { outline: none; border-color: var(--accent); }
+  .hint { font-size: 12px; color: var(--muted); }
+  .hint code { background: #1b1b1b; padding: 1px 5px; border-radius: 4px; color: var(--accent); }
+
+  /* JSON editor */
+  #editor {
+    flex: 1; min-height: 220px; resize: none;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.55; tab-size: 2;
+    background: #141414; color: #c9e4de;
+    border: 1px solid var(--border); border-radius: 7px; padding: 11px;
+  }
+  #editor:focus { outline: none; border-color: var(--accent); }
+
+  details.help { flex: none; border-top: 1px solid var(--border); padding-top: 10px; }
+  details.help summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--accent); }
+  details.help table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+  details.help td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+  details.help td:first-child { color: var(--accent); font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+
+  #status { flex: none; padding: 9px 14px; font-size: 12.5px; min-height: 36px; border-top: 1px solid var(--border); }
+  #status.err { color: var(--err); }
+  #status.ok  { color: var(--ok); }
+  #status.info { color: var(--muted); }
+
+  /* ---------- Preview ---------- */
+  #preview-wrap {
+    flex: 1; min-width: 0; overflow: auto;
+    background: #131313;
+    background-image: radial-gradient(#262626 1px, transparent 1px);
+    background-size: 22px 22px;
+    display: flex; justify-content: center; padding: 26px 18px;
+  }
+  #stage { position: relative; flex: none; }
+  #preview {
+    width: 793px; border: 0; display: block;
+    transform-origin: top left;
+    box-shadow: 0 6px 40px rgba(0,0,0,.55);
+    background: #2d2d2d;
+  }
+  #placeholder {
+    align-self: center; color: var(--muted); font-size: 14px; text-align: center;
+    max-width: 340px;
+  }
+
+  @media (max-width: 900px) {
+    main { flex-direction: column; }
+    aside { width: 100%; height: 45%; border-right: 0; border-bottom: 1px solid var(--border); }
+    #preview-wrap { padding: 14px 8px; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>📄 CV <span>Generator</span></h1>
+  <p>JSON → A4 PDF — runs entirely in your browser</p>
+  <div class="badge">No server · No upload</div>
+</header>
+
+<main>
+  <aside>
+    <div class="actions">
+      <button id="btn-example" title="Load the sample data">Load example</button>
+      <label class="filebtn" title="Open a CV JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
+      <button id="btn-download" title="Save your data as a JSON file">Download JSON</button>
+      <button id="btn-reset" title="Clear browser-stored data">Reset</button>
+      <button class="primary" id="btn-print">⬇ Save as PDF</button>
+    </div>
+
+    <div class="tabs">
+      <button data-tab="theme" class="active">🎨 Theme</button>
+      <button data-tab="data">{ } JSON</button>
+    </div>
+
+    <div class="pane active" id="pane-theme">
+      <div class="grid2">
+        <div class="field"><label>Background</label><input type="color" id="th-bg" data-key="bg"></div>
+        <div class="field"><label>Text</label><input type="color" id="th-text" data-key="text"></div>
+        <div class="field"><label>Heading</label><input type="color" id="th-heading" data-key="heading"></div>
+        <div class="field"><label>Accent</label><input type="color" id="th-accent" data-key="accent"></div>
+      </div>
+      <div class="field">
+        <label>Font</label>
+        <input type="text" id="th-font" data-key="font" list="font-list" placeholder="DM Sans">
+        <datalist id="font-list">
+          <option>DM Sans</option><option>Inter</option><option>Roboto</option>
+          <option>Open Sans</option><option>Lato</option><option>Source Sans 3</option>
+          <option>Merriweather</option><option>Lora</option><option>Georgia</option>
+        </datalist>
+        <span class="hint">Fonts are fetched from Google Fonts automatically — no system install needed.</span>
+      </div>
+      <div class="field">
+        <label>Base font size (px)</label>
+        <input type="number" id="th-size" data-key="base_size" min="8" max="22" step="0.1">
+      </div>
+      <span class="hint">Colors &amp; font write to <code>theme</code> in the JSON — edit there directly if you prefer.</span>
+
+      <details class="help">
+        <summary>Data structure reference</summary>
+        <table>
+          <tr><td>contact</td><td>Two-column contact info — <code>columns: [[{label, value, url?}]]</code></td></tr>
+          <tr><td>paragraph</td><td>Plain paragraph (About Me) — <code>text</code></td></tr>
+          <tr><td>entries</td><td>Experience / projects / education — <code>entries: [{title, date?, role?, bullets?}]</code></td></tr>
+          <tr><td>groups</td><td>Grouped skills — <code>groups: [{name, text}]</code></td></tr>
+          <tr><td>bullets</td><td>Simple list — <code>items: ["..."]</code></td></tr>
+        </table>
+        <span class="hint" style="display:block;margin-top:8px">Section order in the CV = order of the <code>sections</code> array.</span>
+      </details>
+    </div>
+
+    <div class="pane" id="pane-data">
+      <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{ ... }"></textarea>
+      <span class="hint">Edits apply live. Invalid JSON keeps the last good preview.</span>
+    </div>
+
+    <div id="status" class="info">Loading…</div>
+  </aside>
+
+  <section id="preview-wrap">
+    <div id="placeholder">Your CV preview appears here.<br>Edit the JSON or theme on the left.</div>
+    <div id="stage" hidden><iframe id="preview" title="CV preview"></iframe></div>
+  </section>
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

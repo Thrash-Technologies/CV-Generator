@@ -4,13 +4,13 @@
 
 **Turn a single JSON file into a dark-themed, gold-accented A4 PDF resume.**
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-fed001?style=for-the-badge&logo=python&logoColor=1a1a00)
+![Python](https://img.shields.io/badge/Python-3.9%2B-2d2d2d?style=for-the-badge&logo=python&logoColor=fed001)
 ![Jinja2](https://img.shields.io/badge/Jinja2-3.1-2d2d2d?style=for-the-badge&logo=jinja&logoColor=fed001)
-![Playwright](https://img.shields.io/badge/Playwright-Chromium-fed001?style=for-the-badge&logo=playwright&logoColor=1a1a00)
+![Playwright](https://img.shields.io/badge/Playwright-Chromium-2d2d2d?style=for-the-badge&logo=playwright&logoColor=fed001)
 ![Output](https://img.shields.io/badge/Output-PDF%20A4-2d2d2d?style=for-the-badge&logoColor=fed001)
-![Theme](https://img.shields.io/badge/Theme-Dark%20%26%20Gold-fed001?style=for-the-badge&logoColor=1a1a00)
+![Theme](https://img.shields.io/badge/Theme-Dark%20%26%20Gold-2d2d2d?style=for-the-badge&logoColor=fed001)
 ![License](https://img.shields.io/badge/License-GPLv3-2d2d2d?style=for-the-badge&logo=gnu&logoColor=fed001)
-![Made with](https://img.shields.io/badge/Made%20with-Claude%20Code-fed001?style=for-the-badge&logo=anthropic&logoColor=1a1a00)
+![Made with](https://img.shields.io/badge/Made%20with-Claude%20Code-2d2d2d?style=for-the-badge&logo=anthropic&logoColor=fed001)
 
 </div>
 
