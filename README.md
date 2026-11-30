@@ -1,16 +1,16 @@
 <div align="center">
 
-# 📄 CV Generator
+# CV Generator
 
 **Turn a single JSON file into a dark-themed, gold-accented A4 PDF resume.**
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-3776AB?logo=python&logoColor=white)
-![Jinja2](https://img.shields.io/badge/Jinja2-3.1-B41717?logo=jinja&logoColor=white)
-![Playwright](https://img.shields.io/badge/Playwright-Chromium-2EAD33?logo=playwright&logoColor=white)
-![Output](https://img.shields.io/badge/Output-PDF%20A4-FED001?labelColor=2d2d2d)
-![Theme](https://img.shields.io/badge/Theme-Dark%20%26%20Gold-2d2d2d?labelColor=2d2d2d&color=FED001)
-![License](https://img.shields.io/badge/License-GPLv3-blue?logo=gnu&logoColor=white)
-![Made with](https://img.shields.io/badge/Made%20with-Claude%20Code-D97757?logo=anthropic&logoColor=white)
+![Python](https://img.shields.io/badge/Python-3.9%2B-fed001?style=for-the-badge&logo=python&logoColor=1a1a00)
+![Jinja2](https://img.shields.io/badge/Jinja2-3.1-2d2d2d?style=for-the-badge&logo=jinja&logoColor=fed001)
+![Playwright](https://img.shields.io/badge/Playwright-Chromium-fed001?style=for-the-badge&logo=playwright&logoColor=1a1a00)
+![Output](https://img.shields.io/badge/Output-PDF%20A4-2d2d2d?style=for-the-badge&logoColor=fed001)
+![Theme](https://img.shields.io/badge/Theme-Dark%20%26%20Gold-fed001?style=for-the-badge&logoColor=1a1a00)
+![License](https://img.shields.io/badge/License-GPLv3-2d2d2d?style=for-the-badge&logo=gnu&logoColor=fed001)
+![Made with](https://img.shields.io/badge/Made%20with-Claude%20Code-fed001?style=for-the-badge&logo=anthropic&logoColor=1a1a00)
 
 </div>
 
@@ -45,7 +45,7 @@ playwright install chromium
 
 The default font is [DM Sans](https://fonts.google.com/specimen/DM+Sans). Install it on your system or change `theme.font`.
 
-## 🛠️ Usage
+## Usage
 
 ```bash
 # 1. Copy the sample data, then fill it in with your own
@@ -57,7 +57,33 @@ python generate.py data/my-cv.json -o cv.pdf    # specify output path
 python generate.py data/my-cv.json --html       # also keep the HTML file
 ```
 
-## 🧩 Data structure
+## Web version (GitHub Pages)
+
+The repo doubles as a static website: `index.html` + `app.js` render the same Jinja template **entirely in your browser** (via [nunjucks](https://mozilla.github.io/nunjucks/)) — no server, no upload.
+
+- **Live preview** — edits apply as you type
+- **Theme editor** — colors, font, and base size via UI controls (writes to the JSON)
+- **Save as PDF** — uses the browser print dialog → *"Save as PDF"* (A4). Output is real selectable text, same as the CLI
+- **Your data stays local** — autosaved to `localStorage`; upload/download JSON files as you like
+
+### Deploy to GitHub Pages
+
+1. Push the repo to GitHub.
+2. **Settings → Pages → Build and deployment → Source: Deploy from a branch**.
+3. Branch `main`, folder `/ (root)` → **Save**.
+4. Site live at `https://<user>.github.io/<repo>/`.
+
+No build step needed — GitHub Pages serves the files as-is.
+
+### Run locally
+
+```bash
+python -m http.server 8000     # then open http://localhost:8000
+```
+
+> Needs a local server (not `file://`) because the template and example data are fetched at runtime.
+
+## Data structure
 
 The order of sections in the CV follows the order of the `sections` array.
 
@@ -105,13 +131,16 @@ All keys are optional. To change the layout, edit `templates/cv.html.j2`.
 
 ```
 cv-generator/
-├── generate.py              # JSON -> HTML -> PDF
-├── templates/cv.html.j2     # presentation template
+├── index.html               # web app UI (GitHub Pages entry point)
+├── app.js                   # client-side renderer (nunjucks + preview + print)
+├── generate.py              # JSON -> HTML -> PDF (CLI)
+├── templates/cv.html.j2     # presentation template (shared by CLI & web)
 ├── data/
 │   └── example.json         # sample data (fictional)
 ├── docs/                    # screenshots for README
 ├── requirements.txt
 ├── LICENSE                  # GPL-3.0
+├── .nojekyll                # disable Jekyll processing on GitHub Pages
 └── .gitignore
 ```
 
@@ -130,3 +159,5 @@ The CV (PDF) you produce with this tool is entirely yours and is not covered by 
 ## Privacy
 
 `.gitignore` already excludes `data/*.json` (except `example.json`) and `output/`, so personal data and generated PDFs are never committed. Local libraries (`venv/`, `node_modules/`, `__pycache__/`, etc.) are also ignored.
+
+The web version never sends your data anywhere: everything runs client-side, and your CV JSON is stored only in your browser's `localStorage` (clear it with the **Reset** button).
