@@ -4,9 +4,9 @@
 
 **Turn a single JSON file into a dark-themed, gold-accented A4 PDF resume.**
 
-![Python](https://img.shields.io/badge/Python-3.9%2B-fed001?style=for-the-badge&logo=python&logoColor=1a1a00)
-![Jinja2](https://img.shields.io/badge/Jinja2-3.1-2d2d2d?style=for-the-badge&logo=jinja&logoColor=fed001)
-![Playwright](https://img.shields.io/badge/Playwright-Chromium-fed001?style=for-the-badge&logo=playwright&logoColor=1a1a00)
+![Python](https://img.shields.io/badge/Python-fed001?style=for-the-badge&logo=python&logoColor=1a1a00)
+![Jinja2](https://img.shields.io/badge/Jinja2-2d2d2d?style=for-the-badge&logo=jinja&logoColor=fed001)
+![Playwright](https://img.shields.io/badge/Playwright-fed001?style=for-the-badge&logo=playwright&logoColor=1a1a00)
 ![Output](https://img.shields.io/badge/Output-PDF%20A4-2d2d2d?style=for-the-badge&color=fed001)
 ![Theme](https://img.shields.io/badge/Theme-Dark%20%26%20Gold-fed001?style=for-the-badge&color=1a1a00)
 ![License](https://img.shields.io/badge/License-GPLv3-2d2d2d?style=for-the-badge&logo=gnu&logoColor=fed001)
