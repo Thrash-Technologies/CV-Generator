@@ -143,6 +143,7 @@ function fitPreview() {
   const avail = wrap.clientWidth - 48; // horizontal padding
   const scale = Math.min(1, avail / A4_WIDTH_PX);
 
+  preview.style.height = `${h}px`;
   preview.style.transform = `scale(${scale})`;
   stage.style.width = `${A4_WIDTH_PX * scale}px`;
   stage.style.height = `${h * scale}px`;
