@@ -16,18 +16,53 @@ const DEFAULT_THEME = {
   base_size: 12.6,
 };
 
+const SECTION_TYPES = ["entries", "paragraph", "contact", "groups", "bullets"];
+const TYPE_LABEL = {
+  entries: "ENTRIES",
+  paragraph: "TEXT",
+  contact: "CONTACT",
+  groups: "GROUPS",
+  bullets: "LIST",
+};
+
 const $ = (id) => document.getElementById(id);
 const editor = $("editor");
 const preview = $("preview");
 const stage = $("stage");
 const placeholder = $("placeholder");
 const statusEl = $("status");
+const formBox = $("sections-form");
 
 let templateSrc = "";
 let data = null;          // parsed CV data (single source of truth)
 let saveTimer = null;
 let renderTimer = null;
 let fontsReady = Promise.resolve();
+
+/* ---------------- helpers ---------------- */
+
+function esc(s) {
+  return String(s ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+function splitLines(v) {
+  return v.split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
+function setPath(obj, path, value) {
+  const parts = path.split(".");
+  let cur = obj;
+  for (let i = 0; i < parts.length - 1; i++) {
+    const key = parts[i];
+    if (cur[key] == null) cur[key] = /^\d+$/.test(parts[i + 1]) ? [] : {};
+    cur = cur[key];
+  }
+  cur[parts[parts.length - 1]] = value;
+}
 
 /* ---------------- status ---------------- */
 
@@ -47,7 +82,7 @@ function persist() {
   }, 300);
 }
 
-/* ---------------- rendering ---------------- */
+/* ---------------- preview rendering ---------------- */
 
 function fontLink(font) {
   const fam = encodeURIComponent(font).replace(/%20/g, "+");
@@ -86,6 +121,11 @@ function render() {
   preview.srcdoc = html;
 }
 
+function scheduleRender() {
+  clearTimeout(renderTimer);
+  renderTimer = setTimeout(render, 200);
+}
+
 function fitPreview() {
   let doc;
   try {
@@ -108,7 +148,123 @@ function fitPreview() {
   stage.style.height = `${h * scale}px`;
 }
 
-/* ---------------- data flow ---------------- */
+/* ---------------- form ---------------- */
+
+function blankEntry() {
+  return { title: "", date: "", role: "", bullets: [] };
+}
+
+function newSection(type) {
+  switch (type) {
+    case "contact":
+      return { title: "Contact", type: "contact", columns: [[{ label: "Email", value: "" }]] };
+    case "paragraph":
+      return { title: "About Me", type: "paragraph", text: "" };
+    case "groups":
+      return { title: "Skills", type: "groups", groups: [{ name: "", text: "" }] };
+    case "bullets":
+      return { title: "Achievements", type: "bullets", items: [] };
+    case "entries":
+    default:
+      return { title: "Experience", type: "entries", entries: [blankEntry()] };
+  }
+}
+
+function sectionCard(s, idx) {
+  const p = `sections.${idx}`;
+  const label = TYPE_LABEL[s.type] || String(s.type || "?").toUpperCase();
+  let body = "";
+
+  if (s.type === "contact") {
+    const cols = s.columns || [];
+    body = cols.map((col, ci) => {
+      const rows = (col || []).map((it, ii) => `
+        <div class="row">
+          <input class="lbl" data-path="${p}.columns.${ci}.${ii}.label" placeholder="Label" value="${esc(it.label)}">
+          <input data-path="${p}.columns.${ci}.${ii}.value" placeholder="Value" value="${esc(it.value)}">
+          <input class="url" data-path="${p}.columns.${ci}.${ii}.url" placeholder="Link (optional)" value="${esc(it.url || "")}">
+          <button class="mini danger" data-act="del-item" data-idx="${idx}" data-c="${ci}" data-i="${ii}" title="Remove item">✕</button>
+        </div>`).join("");
+      return `
+        <div class="group-row">
+          <span class="flabel">Column ${ci + 1}</span>
+          ${rows || `<span class="hint">Empty column.</span>`}
+          <div class="row"><button class="mini" data-act="add-item" data-idx="${idx}" data-c="${ci}">+ Item</button></div>
+        </div>`;
+    }).join("");
+    body += `
+      <div class="row">
+        <button class="mini" data-act="add-col" data-idx="${idx}">+ Column</button>
+        ${cols.length > 1 ? `<button class="mini danger" data-act="del-col" data-idx="${idx}" data-i="${cols.length - 1}">− Last column</button>` : ""}
+      </div>`;
+  } else if (s.type === "paragraph") {
+    body = `<textarea data-path="${p}.text" placeholder="Write a short paragraph…">${esc(s.text || "")}</textarea>`;
+  } else if (s.type === "entries") {
+    const entries = s.entries || [];
+    body = entries.map((e, ei) => `
+      <div class="entrycard">
+        <div class="cardhead">
+          <span class="flabel">Entry ${ei + 1}</span>
+          <button class="mini danger" data-act="del-entry" data-idx="${idx}" data-i="${ei}">Remove</button>
+        </div>
+        <input data-path="${p}.entries.${ei}.title" placeholder="Company / project name" value="${esc(e.title)}">
+        <div class="row">
+          <input data-path="${p}.entries.${ei}.date" placeholder="Date (optional)" value="${esc(e.date || "")}">
+          <input data-path="${p}.entries.${ei}.role" placeholder="Role (optional)" value="${esc(e.role || "")}">
+        </div>
+        <textarea data-path="${p}.entries.${ei}.bullets" data-lines placeholder="One achievement per line…">${esc((e.bullets || []).join("\n"))}</textarea>
+      </div>`).join("");
+    body += `<div class="row"><button class="mini" data-act="add-entry" data-idx="${idx}">+ Entry</button></div>`;
+  } else if (s.type === "groups") {
+    const groups = s.groups || [];
+    body = groups.map((g, gi) => `
+      <div class="group-row">
+        <div class="row">
+          <input data-path="${p}.groups.${gi}.name" placeholder="Group name" value="${esc(g.name)}">
+          <button class="mini danger" data-act="del-group" data-idx="${idx}" data-i="${gi}" title="Remove group">✕</button>
+        </div>
+        <input data-path="${p}.groups.${gi}.text" placeholder="Skill one, Skill two, …" value="${esc(g.text)}">
+      </div>`).join("");
+    body += `<div class="row"><button class="mini" data-act="add-group" data-idx="${idx}">+ Group</button></div>`;
+  } else if (s.type === "bullets") {
+    body = `<textarea data-path="${p}.items" data-lines placeholder="One item per line…">${esc((s.items || []).join("\n"))}</textarea>`;
+  } else {
+    body = `<span class="hint">Unknown section type — edit it in the JSON tab.</span>`;
+  }
+
+  return `
+    <div class="scard">
+      <div class="shead">
+        <span class="stype">${label}</span>
+        <input data-path="${p}.title" placeholder="Section title" value="${esc(s.title || "")}">
+        <span class="sbtns">
+          <button class="mini" data-act="up" data-idx="${idx}" title="Move up">↑</button>
+          <button class="mini" data-act="down" data-idx="${idx}" title="Move down">↓</button>
+          <button class="mini danger" data-act="del-sec" data-idx="${idx}" title="Delete section">✕</button>
+        </span>
+      </div>
+      <div class="sbody">${body}</div>
+    </div>`;
+}
+
+function renderForm() {
+  if (!data) return;
+  data.header = data.header || {};
+  data.sections = data.sections || [];
+
+  document.querySelector('[data-path="header.name"]').value = data.header.name || "";
+  document.querySelector('[data-path="header.tagline"]').value = data.header.tagline || "";
+
+  formBox.innerHTML = data.sections.length
+    ? data.sections.map(sectionCard).join("")
+    : `<div class="empty">No sections yet — add one below.</div>`;
+}
+
+function commit() {
+  syncEditor();
+  persist();
+  scheduleRender();
+}
 
 function syncEditor() {
   editor.value = JSON.stringify(data, null, 2);
@@ -126,8 +282,18 @@ function syncThemeInputs() {
 
 function loadObject(obj, { save = true } = {}) {
   data = obj;
+  data.header = data.header || {};
+  data.sections = data.sections || [];
+  // sanitize section shapes so the form can rely on them
+  for (const s of data.sections) {
+    if (s.type === "entries") s.entries = s.entries || [];
+    if (s.type === "groups") s.groups = s.groups || [];
+    if (s.type === "contact") s.columns = s.columns || [];
+    if (s.type === "bullets") s.items = s.items || [];
+  }
   syncEditor();
   syncThemeInputs();
+  renderForm();
   if (save) persist();
   render();
 }
@@ -139,6 +305,7 @@ function applyEditor() {
       const obj = JSON.parse(editor.value);
       data = obj;
       syncThemeInputs();
+      renderForm();
       persist();
       render();
       setStatus("Preview updated.", "ok");
@@ -196,6 +363,72 @@ function wire() {
     });
   });
 
+  // form: typing -> data (no rebuild, keeps focus)
+  $("pane-form").addEventListener("input", (e) => {
+    const el = e.target;
+    if (!el.dataset || !el.dataset.path || !data) return;
+    const value = el.dataset.lines !== undefined ? splitLines(el.value) : el.value;
+    setPath(data, el.dataset.path, value);
+    commit();
+  });
+
+  // form: structural actions -> rebuild
+  $("pane-form").addEventListener("click", (e) => {
+    const btn = e.target.closest("button[data-act]");
+    if (!btn || !data) return;
+    e.preventDefault();
+    const act = btn.dataset.act;
+    const idx = Number(btn.dataset.idx);
+    const i = Number(btn.dataset.i);
+    const S = data.sections;
+    const sec = S[idx];
+
+    switch (act) {
+      case "add-section": {
+        const type = $("add-type").value;
+        S.push(newSection(SECTION_TYPES.includes(type) ? type : "entries"));
+        break;
+      }
+      case "del-sec":
+        S.splice(idx, 1);
+        break;
+      case "up":
+        if (idx > 0) [S[idx - 1], S[idx]] = [S[idx], S[idx - 1]];
+        break;
+      case "down":
+        if (idx < S.length - 1) [S[idx + 1], S[idx]] = [S[idx], S[idx + 1]];
+        break;
+      case "add-entry":
+        (sec.entries = sec.entries || []).push(blankEntry());
+        break;
+      case "del-entry":
+        sec.entries.splice(i, 1);
+        break;
+      case "add-group":
+        (sec.groups = sec.groups || []).push({ name: "", text: "" });
+        break;
+      case "del-group":
+        sec.groups.splice(i, 1);
+        break;
+      case "add-col":
+        (sec.columns = sec.columns || []).push([{ label: "", value: "" }]);
+        break;
+      case "del-col":
+        sec.columns.splice(i, 1);
+        break;
+      case "add-item":
+        (sec.columns[btn.dataset.c] = sec.columns[btn.dataset.c] || []).push({ label: "", value: "" });
+        break;
+      case "del-item":
+        sec.columns[btn.dataset.c].splice(i, 1);
+        break;
+      default:
+        return;
+    }
+    renderForm();
+    commit();
+  });
+
   // JSON editor
   editor.addEventListener("input", applyEditor);
 
@@ -207,9 +440,9 @@ function wire() {
       let value = input.value;
       if (key === "base_size") value = parseFloat(value) || DEFAULT_THEME.base_size;
       data.theme = { ...(data.theme || {}), [key]: value };
-      editor.value = JSON.stringify(data, null, 2);
+      syncEditor();
       persist();
-      render();
+      scheduleRender();
     };
     input.addEventListener("input", handler);
   });

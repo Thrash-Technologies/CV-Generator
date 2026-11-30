@@ -44,7 +44,7 @@
 
   /* ---------- Sidebar ---------- */
   aside {
-    width: 400px; flex: none; display: flex; flex-direction: column;
+    width: 420px; flex: none; display: flex; flex-direction: column;
     background: var(--panel); border-right: 1px solid var(--border);
     min-height: 0;
   }
@@ -71,7 +71,7 @@
   .tabs { display: flex; border-bottom: 1px solid var(--border); flex: none; }
   .tabs button {
     flex: 1; border: 0; border-radius: 0; background: transparent;
-    color: var(--muted); padding: 10px; font-weight: 600;
+    color: var(--muted); padding: 10px 4px; font-weight: 600; font-size: 13px;
     border-bottom: 2px solid transparent;
   }
   .tabs button.active { color: var(--accent); border-bottom-color: var(--accent); }
@@ -79,37 +79,87 @@
   .pane { flex: 1; min-height: 0; display: none; flex-direction: column; padding: 14px; gap: 12px; overflow-y: auto; }
   .pane.active { display: flex; }
 
-  /* Theme controls */
-  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 11.5px; font-weight: 700; text-transform: uppercase; letter-spacing: .4px; color: var(--muted); }
-  .field input[type="text"], .field input[type="number"] {
-    font: inherit; background: #1b1b1b; color: var(--text);
-    border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px; width: 100%;
+  /* generic inputs inside panes */
+  .pane input, .pane textarea, .pane select {
+    font: inherit; font-size: 13px;
+    background: #141414; color: var(--text);
+    border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px;
+    width: 100%;
   }
-  .field input[type="color"] {
-    height: 36px; width: 100%; padding: 2px; cursor: pointer;
-    background: #1b1b1b; border: 1px solid var(--border); border-radius: 6px;
+  .pane input:focus, .pane textarea:focus, .pane select:focus {
+    outline: none; border-color: var(--accent);
   }
-  .field input:focus { outline: none; border-color: var(--accent); }
-  .hint { font-size: 12px; color: var(--muted); }
-  .hint code { background: #1b1b1b; padding: 1px 5px; border-radius: 4px; color: var(--accent); }
+  .pane textarea { resize: vertical; min-height: 64px; line-height: 1.5; }
+  .pane input[type="color"] { padding: 2px; height: 36px; cursor: pointer; }
+  .pane input[type="number"] { width: auto; }
 
-  /* JSON editor */
-  #editor {
-    flex: 1; min-height: 220px; resize: none;
-    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
-    font-size: 12.5px; line-height: 1.55; tab-size: 2;
-    background: #141414; color: #c9e4de;
-    border: 1px solid var(--border); border-radius: 7px; padding: 11px;
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label, .flabel {
+    font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+    letter-spacing: .4px; color: var(--muted);
   }
-  #editor:focus { outline: none; border-color: var(--accent); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .hint { font-size: 12px; color: var(--muted); }
+  .hint code { background: #141414; padding: 1px 5px; border-radius: 4px; color: var(--accent); }
+
+  /* ---------- Form ---------- */
+  #f-id { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
+  #sections-form { display: flex; flex-direction: column; gap: 12px; }
+
+  .scard {
+    border: 1px solid var(--border); border-radius: 8px;
+    background: #1f1f1f; padding: 10px;
+    display: flex; flex-direction: column; gap: 9px;
+  }
+  .shead { display: flex; gap: 7px; align-items: center; }
+  .stype {
+    font-size: 9.5px; font-weight: 800; letter-spacing: .6px; color: #1b1b1b;
+    background: var(--accent); border-radius: 4px; padding: 3px 6px; flex: none;
+  }
+  .shead input { flex: 1; min-width: 0; font-weight: 600; }
+  .sbtns { display: flex; gap: 4px; flex: none; }
+
+  .mini {
+    padding: 4px 8px; font-size: 12px; font-weight: 700;
+    background: #2e2e2e; border: 1px solid var(--border);
+    border-radius: 6px; color: var(--text); cursor: pointer; width: auto;
+  }
+  .mini:hover { border-color: var(--accent); }
+  .mini.danger:hover { border-color: var(--err); color: var(--err); }
+
+  .sbody { display: flex; flex-direction: column; gap: 9px; }
+  .row { display: flex; gap: 6px; align-items: center; }
+  .row > input { flex: 1; min-width: 0; }
+  .row > input.lbl { flex: .8; }
+  .row > input.url { flex: 1.2; }
+
+  .group-row { display: flex; flex-direction: column; gap: 6px; border-left: 2px solid var(--border); padding-left: 8px; }
+  .entrycard { display: flex; flex-direction: column; gap: 6px; border-left: 2px solid var(--accent); padding-left: 8px; }
+  .cardhead { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+  .cardhead .flabel { color: var(--accent); }
+
+  .addbar { display: flex; gap: 7px; align-items: center; }
+  .addbar select { flex: 1; }
+  .addbar button { width: auto; flex: none; }
+
+  .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 14px; border: 1px dashed var(--border); border-radius: 8px; }
 
   details.help { flex: none; border-top: 1px solid var(--border); padding-top: 10px; }
   details.help summary { cursor: pointer; font-size: 12.5px; font-weight: 700; color: var(--accent); }
   details.help table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 12px; }
   details.help td { padding: 5px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
   details.help td:first-child { color: var(--accent); font-family: ui-monospace, Menlo, monospace; white-space: nowrap; }
+
+  /* ---------- JSON ---------- */
+  #editor {
+    flex: 1; min-height: 220px; resize: none;
+    font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+    font-size: 12.5px; line-height: 1.55; tab-size: 2;
+    background: #141414; color: #c9e4de;
+    border: 1px solid var(--border); border-radius: 7px; padding: 11px;
+    width: 100%;
+  }
+  #editor:focus { outline: none; border-color: var(--accent); }
 
   #status { flex: none; padding: 9px 14px; font-size: 12.5px; min-height: 36px; border-top: 1px solid var(--border); }
   #status.err { color: var(--err); }
@@ -138,7 +188,7 @@
 
   @media (max-width: 900px) {
     main { flex-direction: column; }
-    aside { width: 100%; height: 45%; border-right: 0; border-bottom: 1px solid var(--border); }
+    aside { width: 100%; height: 50%; border-right: 0; border-bottom: 1px solid var(--border); }
     #preview-wrap { padding: 14px 8px; }
   }
 </style>
@@ -147,7 +197,7 @@
 
 <header>
   <h1>📄 CV <span>Generator</span></h1>
-  <p>JSON → A4 PDF — runs entirely in your browser</p>
+  <p>Fill the form → A4 PDF — runs entirely in your browser</p>
   <div class="badge">No server · No upload</div>
 </header>
 
@@ -162,11 +212,47 @@
     </div>
 
     <div class="tabs">
-      <button data-tab="theme" class="active">🎨 Theme</button>
+      <button data-tab="form" class="active">✏️ Form</button>
+      <button data-tab="theme">🎨 Theme</button>
       <button data-tab="data">{ } JSON</button>
     </div>
 
-    <div class="pane active" id="pane-theme">
+    <!-- ============ FORM ============ -->
+    <div class="pane active" id="pane-form">
+      <div id="f-id">
+        <div class="field"><label>Full name</label><input data-path="header.name" placeholder="Jane Doe"></div>
+        <div class="field"><label>Tagline / professional title</label><input data-path="header.tagline" placeholder="Lead Game Developer"></div>
+      </div>
+
+      <span class="flabel">Sections</span>
+      <div id="sections-form"></div>
+
+      <div class="addbar">
+        <select id="add-type" aria-label="Section type">
+          <option value="entries">Experience / project / education (entries)</option>
+          <option value="paragraph">Paragraph (about me)</option>
+          <option value="contact">Contact info</option>
+          <option value="groups">Grouped skills</option>
+          <option value="bullets">Bullet list (achievements)</option>
+        </select>
+        <button id="btn-add-section" class="mini" data-act="add-section">+ Add</button>
+      </div>
+
+      <details class="help">
+        <summary>Data structure reference (for the JSON tab)</summary>
+        <table>
+          <tr><td>contact</td><td>Two-column contact info — <code>columns: [[{label, value, url?}]]</code></td></tr>
+          <tr><td>paragraph</td><td>Plain paragraph (About Me) — <code>text</code></td></tr>
+          <tr><td>entries</td><td>Experience / projects / education — <code>entries: [{title, date?, role?, bullets?}]</code></td></tr>
+          <tr><td>groups</td><td>Grouped skills — <code>groups: [{name, text}]</code></td></tr>
+          <tr><td>bullets</td><td>Simple list — <code>items: ["..."]</code></td></tr>
+        </table>
+        <span class="hint" style="display:block;margin-top:8px">Section order in the CV = order in the <code>sections</code> array (use ↑ ↓).</span>
+      </details>
+    </div>
+
+    <!-- ============ THEME ============ -->
+    <div class="pane" id="pane-theme">
       <div class="grid2">
         <div class="field"><label>Background</label><input type="color" id="th-bg" data-key="bg"></div>
         <div class="field"><label>Text</label><input type="color" id="th-text" data-key="text"></div>
@@ -187,31 +273,20 @@
         <label>Base font size (px)</label>
         <input type="number" id="th-size" data-key="base_size" min="8" max="22" step="0.1">
       </div>
-      <span class="hint">Colors &amp; font write to <code>theme</code> in the JSON — edit there directly if you prefer.</span>
-
-      <details class="help">
-        <summary>Data structure reference</summary>
-        <table>
-          <tr><td>contact</td><td>Two-column contact info — <code>columns: [[{label, value, url?}]]</code></td></tr>
-          <tr><td>paragraph</td><td>Plain paragraph (About Me) — <code>text</code></td></tr>
-          <tr><td>entries</td><td>Experience / projects / education — <code>entries: [{title, date?, role?, bullets?}]</code></td></tr>
-          <tr><td>groups</td><td>Grouped skills — <code>groups: [{name, text}]</code></td></tr>
-          <tr><td>bullets</td><td>Simple list — <code>items: ["..."]</code></td></tr>
-        </table>
-        <span class="hint" style="display:block;margin-top:8px">Section order in the CV = order of the <code>sections</code> array.</span>
-      </details>
+      <span class="hint">Colors &amp; font write to <code>theme</code> in the JSON.</span>
     </div>
 
+    <!-- ============ JSON ============ -->
     <div class="pane" id="pane-data">
       <textarea id="editor" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="{ ... }"></textarea>
-      <span class="hint">Edits apply live. Invalid JSON keeps the last good preview.</span>
+      <span class="hint">Advanced mode — raw JSON, two-way synced with the Form tab. Invalid JSON keeps the last valid preview.</span>
     </div>
 
     <div id="status" class="info">Loading…</div>
   </aside>
 
   <section id="preview-wrap">
-    <div id="placeholder">Your CV preview appears here.<br>Edit the JSON or theme on the left.</div>
+    <div id="placeholder">Your CV preview appears here.<br>Fill the form on the left to get started.</div>
     <div id="stage" hidden><iframe id="preview" title="CV preview"></iframe></div>
   </section>
 </main>
