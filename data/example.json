@@ -1,0 +1,165 @@
+{
+  "meta": {
+    "title": "Resume",
+    "author": "Alex Example"
+  },
+  "theme": {
+    "bg": "#2d2d2d",
+    "text": "#d9d9d9",
+    "heading": "#fafafa",
+    "accent": "#fed001",
+    "font": "DM Sans",
+    "base_size": 12.6
+  },
+  "header": {
+    "name": "Alex Example",
+    "tagline": "Lead Game Developer"
+  },
+  "sections": [
+    {
+      "title": "Contact",
+      "type": "contact",
+      "columns": [
+        [
+          {
+            "label": "Phone",
+            "value": "+00-000-0000-0000"
+          },
+          {
+            "label": "Email",
+            "value": "alex@example.com"
+          },
+          {
+            "label": "Address",
+            "value": "Example City"
+          }
+        ],
+        [
+          {
+            "label": "Github",
+            "value": "https://github.com/example",
+            "url": "https://github.com/example"
+          },
+          {
+            "label": "Itch.io",
+            "value": "https://example.itch.io/",
+            "url": "https://example.itch.io/"
+          },
+          {
+            "label": "Website",
+            "value": "https://example.dev",
+            "url": "https://example.dev"
+          }
+        ]
+      ]
+    },
+    {
+      "title": "About Me",
+      "type": "paragraph",
+      "text": "Game programmer with a focus on scalable gameplay frameworks and performance. Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore et dolore magna aliqua. Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip ex ea commodo consequat."
+    },
+    {
+      "title": "Experience",
+      "type": "entries",
+      "entries": [
+        {
+          "title": "EXAMPLE STUDIO",
+          "date": "Jan 2025 — Present",
+          "role": "Founder | CEO",
+          "bullets": [
+            "Example achievement 1: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 2: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 3: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 4: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 5: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 6: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Projects",
+      "type": "entries",
+      "entries": [
+        {
+          "title": "GAME JAM A | EXAMPLE STUDIO | GAME ONE",
+          "date": "March 2026",
+          "role": "Project Lead | Game Programmer",
+          "bullets": [
+            "Example achievement 1: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 2: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 3: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 4: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+          ]
+        },
+        {
+          "title": "GAME JAM B | EXAMPLE STUDIO | GAME TWO",
+          "date": "July 2026",
+          "role": "Project Lead | Technical Designer",
+          "bullets": [
+            "Example achievement 1: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 2: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 3: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 4: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+          ]
+        },
+        {
+          "title": "GAME JAM C | EXAMPLE STUDIO | GAME THREE",
+          "date": "May 2026",
+          "role": "Technical Designer | Game Programmer",
+          "bullets": [
+            "Example achievement 1: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 2: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 3: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 4: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 5: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+            "Example achievement 6: lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore."
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Skills",
+      "type": "groups",
+      "groups": [
+        {
+          "name": "Programming & Engines",
+          "text": "Skill one, Skill two, Skill three, Skill four, Skill five"
+        },
+        {
+          "name": "Systems & Tools",
+          "text": "Skill one, Skill two, Skill three, Skill four, Skill five"
+        },
+        {
+          "name": "Leadership",
+          "text": "Skill one, Skill two, Skill three, Skill four, Skill five"
+        },
+        {
+          "name": "Design",
+          "text": "Skill one, Skill two, Skill three, Skill four, Skill five"
+        }
+      ]
+    },
+    {
+      "title": "Achievements",
+      "type": "bullets",
+      "items": [
+        "TOP 10 — Game Two — EXAMPLE JAM 2026",
+        "FINALIST — Game One — EXAMPLE JAM 2026"
+      ]
+    },
+    {
+      "title": "Education",
+      "type": "entries",
+      "entries": [
+        {
+          "title": "Example University",
+          "role": "Bachelor in Informatics",
+          "bullets": [
+            "GPA: 3.80"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,115 @@
+<!doctype html>
+<!-- CV Generator (c) 2026 Muhammad Zaini - GPL-3.0-or-later. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ meta.title | default("Resume") }}</title>
+<style>
+  :root {
+    --bg: {{ theme.bg }};
+    --text: {{ theme.text }};
+    --heading: {{ theme.heading }};
+    --accent: {{ theme.accent }};
+    --font: "{{ theme.font }}", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --base: {{ theme.base_size }}px;
+    --label-w: 94px;
+    --gap: 28px;
+  }
+  @page { size: A4; margin: 0; }
+  table.page { width: 100%; border-collapse: collapse; }
+  table.page > thead > tr > td > div, table.page > tfoot > tr > td > div { height: 34px; }
+  table.page td { padding: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    background: var(--bg); color: var(--text);
+    font-family: var(--font); font-size: var(--base); line-height: 1.55;
+    padding: 0 52px 0 45px;
+  }
+  a { color: inherit; text-decoration: underline; }
+  b, strong { color: var(--heading); font-weight: 700; }
+
+  header { display: flex; justify-content: space-between; align-items: baseline; padding: 26px 0 22px; }
+  header h1 { font-size: 26px; font-weight: 700; color: var(--heading); letter-spacing: -.2px; }
+  header .tagline { font-size: 19px; color: var(--heading); font-weight: 400; letter-spacing: .3px; }
+
+  .rule { border: 0; height: 1.5px; background: var(--accent); break-after: avoid; }
+  .rule.soft { opacity: .55; }
+
+  .section { display: grid; grid-template-columns: var(--label-w) 1fr; column-gap: var(--gap); padding: 20px 0 22px; }
+  .label { font-size: 11.2px; font-weight: 700; color: var(--heading); text-transform: uppercase; letter-spacing: .1px; padding-top: 2px; }
+  .content { min-width: 0; }
+
+  .contact { display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; }
+  .contact div { line-height: 1.75; }
+  .contact span.k { font-weight: 700; color: var(--heading); }
+
+  .about { text-align: justify; line-height: 1.75; }
+
+  .entry { break-inside: avoid; margin-bottom: 20px; }
+  .entry:last-child { margin-bottom: 0; }
+  .entry .row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .entry h3 { font-size: var(--base); font-weight: 700; color: var(--heading); text-transform: uppercase; }
+  .entry .date { font-size: 11.6px; font-weight: 700; color: var(--heading); white-space: nowrap; }
+  .entry .role { margin: 6px 0 6px; }
+
+  ul { list-style: none; }
+  li { position: relative; padding-left: 20px; line-height: 1.5; margin-bottom: 1px; }
+  li::before { content: ""; position: absolute; left: 7px; top: .62em; width: 4px; height: 4px; border-radius: 50%; background: var(--heading); }
+
+  .group { margin-bottom: 13px; break-inside: avoid; }
+  .group:last-child { margin-bottom: 0; }
+  .group h4 { font-size: var(--base); font-weight: 700; color: var(--heading); text-transform: uppercase; margin-bottom: 4px; }
+  .group p { line-height: 1.65; }
+
+  .achv li { margin-bottom: 10px; font-weight: 700; color: var(--heading); }
+  .achv li:last-child { margin-bottom: 0; }
+
+  .section { break-inside: auto; }
+</style>
+</head>
+<body>
+<table class="page"><thead><tr><td><div></div></td></tr></thead><tfoot><tr><td><div></div></td></tr></tfoot><tbody><tr><td>
+<header>
+  <h1>{{ header.name }}</h1>
+  <div class="tagline">{{ header.tagline }}</div>
+</header>
+
+{% for s in sections %}
+<hr class="rule{% if loop.first %} soft{% endif %}">
+<section class="section">
+  <div class="label">{{ s.title }}</div>
+  <div class="content">
+  {%- if s.type == "contact" %}
+    <div class="contact">
+      {% for col in s.columns %}
+      <div>
+        {% for it in col %}
+        <div><span class="k">{{ it.label }}</span>: {% if it.url %}<a href="{{ it.url }}">{{ it.value }}</a>{% else %}{{ it.value }}{% endif %}</div>
+        {% endfor %}
+      </div>
+      {% endfor %}
+    </div>
+  {%- elif s.type == "paragraph" %}
+    <p class="about">{{ s.text }}</p>
+  {%- elif s.type == "entries" %}
+    {% for e in s.entries %}
+    <div class="entry">
+      <div class="row"><h3>{{ e.title }}</h3>{% if e.date %}<span class="date">{{ e.date }}</span>{% endif %}</div>
+      {% if e.role %}<div class="role">{{ e.role }}</div>{% endif %}
+      {% if e.bullets %}<ul>{% for b in e.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endfor %}
+  {%- elif s.type == "groups" %}
+    {% for g in s.groups %}
+    <div class="group"><h4>{{ g.name }}</h4><p>{{ g.text }}</p></div>
+    {% endfor %}
+  {%- elif s.type == "bullets" %}
+    <ul class="achv">{% for i in s["items"] %}<li>{{ i }}</li>{% endfor %}</ul>
+  {%- endif %}
+  </div>
+</section>
+{% endfor %}
+</td></tr></tbody></table>
+</body>
+</html>

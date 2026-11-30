@@ -1,0 +1,21 @@
+# Personal data: CV JSON files are not committed (except the fictional example)
+data/*.json
+!data/example.json
+
+# Generated output (contains personal data)
+output/
+
+# Libraries / environments
+venv/
+.venv/
+env/
+node_modules/
+__pycache__/
+*.py[cod]
+.playwright/
+ms-playwright/
+
+# Misc
+.DS_Store
+.idea/
+.vscode/
