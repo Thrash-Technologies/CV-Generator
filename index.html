@@ -4,16 +4,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171717">
 <title>CV Generator — Web</title>
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📄</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23fed001'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='sans-serif' font-size='48' font-weight='700' fill='%23171717'%3ECV%3C/text%3E%3C/svg%3E">
 <style>
   :root {
-    --bg: #1b1b1b;
-    --panel: #242424;
-    --border: #3a3a3a;
-    --text: #d9d9d9;
-    --heading: #fafafa;
-    --muted: #8f8f8f;
+    --bg: #171717;
+    --panel: #202020;
+    --border: #393939;
+    --text: #f3f0e8;
+    --heading: #f3f0e8;
+    --muted: #a4a19a;
     --accent: #fed001;
     --err: #ff6b6b;
     --ok: #7ed957;
@@ -54,14 +55,14 @@
   }
   button, .filebtn {
     font: inherit; font-size: 13px; font-weight: 600;
-    background: #2e2e2e; color: var(--text);
+    background: #262626; color: var(--text);
     border: 1px solid var(--border); border-radius: 7px;
     padding: 8px 10px; cursor: pointer; text-align: center;
     transition: border-color .15s, background .15s;
   }
   button:hover, .filebtn:hover { border-color: var(--accent); }
   button.primary {
-    grid-column: 1 / -1; background: var(--accent); color: #1b1b1b;
+    grid-column: 1 / -1; background: var(--accent); color: #171717;
     border-color: var(--accent); font-weight: 700; font-size: 14px; padding: 11px;
   }
   button.primary:hover { filter: brightness(1.08); }
@@ -82,7 +83,7 @@
   /* generic inputs inside panes */
   .pane input, .pane textarea, .pane select {
     font: inherit; font-size: 13px;
-    background: #141414; color: var(--text);
+    background: #171717; color: var(--text);
     border: 1px solid var(--border); border-radius: 6px; padding: 7px 9px;
     width: 100%;
   }
@@ -100,7 +101,7 @@
   }
   .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
   .hint { font-size: 12px; color: var(--muted); }
-  .hint code { background: #141414; padding: 1px 5px; border-radius: 4px; color: var(--accent); }
+  .hint code { background: #171717; padding: 1px 5px; border-radius: 4px; color: var(--accent); }
 
   /* ---------- Form ---------- */
   #f-id { display: grid; gap: 10px; padding-bottom: 12px; border-bottom: 1px dashed var(--border); }
@@ -108,12 +109,12 @@
 
   .scard {
     border: 1px solid var(--border); border-radius: 8px;
-    background: #1f1f1f; padding: 10px;
+    background: #202020; padding: 10px;
     display: flex; flex-direction: column; gap: 9px;
   }
   .shead { display: flex; gap: 7px; align-items: center; }
   .stype {
-    font-size: 9.5px; font-weight: 800; letter-spacing: .6px; color: #1b1b1b;
+    font-size: 9.5px; font-weight: 800; letter-spacing: .6px; color: #171717;
     background: var(--accent); border-radius: 4px; padding: 3px 6px; flex: none;
   }
   .shead input { flex: 1; min-width: 0; font-weight: 600; }
@@ -121,7 +122,7 @@
 
   .mini {
     padding: 4px 8px; font-size: 12px; font-weight: 700;
-    background: #2e2e2e; border: 1px solid var(--border);
+    background: #262626; border: 1px solid var(--border);
     border-radius: 6px; color: var(--text); cursor: pointer; width: auto;
   }
   .mini:hover { border-color: var(--accent); }
@@ -169,7 +170,7 @@
   /* ---------- Preview ---------- */
   #preview-wrap {
     flex: 1; min-width: 0; overflow: auto;
-    background: #131313;
+    background: #171717;
     background-image: radial-gradient(#262626 1px, transparent 1px);
     background-size: 22px 22px;
     display: flex; justify-content: center; padding: 26px 18px;
@@ -179,7 +180,7 @@
     width: 793px; border: 0; display: block;
     transform-origin: top left;
     box-shadow: 0 6px 40px rgba(0,0,0,.55);
-    background: #2d2d2d;
+    background: #202020;
   }
   #placeholder {
     align-self: center; color: var(--muted); font-size: 14px; text-align: center;
@@ -196,7 +197,7 @@
 <body>
 
 <header>
-  <h1>📄 CV <span>Generator</span></h1>
+  <h1>CV <span>Generator</span></h1>
   <p>Fill the form → A4 PDF — runs entirely in your browser</p>
   <div class="badge">No server · No upload</div>
 </header>
@@ -208,12 +209,12 @@
       <label class="filebtn" title="Open a CV JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
       <button id="btn-download" title="Save your data as a JSON file">Download JSON</button>
       <button id="btn-reset" title="Clear browser-stored data">Reset</button>
-      <button class="primary" id="btn-print">⬇ Save as PDF</button>
+      <button class="primary" id="btn-print">Save as PDF</button>
     </div>
 
     <div class="tabs">
-      <button data-tab="form" class="active">✏️ Form</button>
-      <button data-tab="theme">🎨 Theme</button>
+      <button data-tab="form" class="active">Form</button>
+      <button data-tab="theme">Theme</button>
       <button data-tab="data">{ } JSON</button>
     </div>
 
