@@ -6,10 +6,11 @@
 # the terms of the GNU General Public License as published by the Free Software
 # Foundation, either version 3 of the License, or (at your option) any later
 # version. This program is distributed WITHOUT ANY WARRANTY. See the LICENSE file.
-"""CV generator: JSON data -> HTML (Jinja2) -> A4 PDF (Chromium via Playwright).
+"""CV and resume generator: JSON data -> HTML (Jinja2) -> A4 PDF.
 
 Usage:
   python generate.py data/zaini.json                 # -> output/zaini.pdf
+  python generate.py data/resume.json               # layout selected by JSON
   python generate.py data/zaini.json -o cv.pdf --html
 """
 import argparse, json, sys
@@ -21,8 +22,10 @@ DEFAULT_THEME = {"bg": "#2d2d2d", "text": "#d9d9d9", "heading": "#fafafa",
                  "accent": "#fed001", "font": "DM Sans", "base_size": 12.6}
 
 
-def render_html(data: dict, template: str = "cv.html.j2") -> str:
+def render_html(data: dict, template: str | None = None) -> str:
     data = dict(data)
+    if template is None:
+        template = "resume.html.j2" if data.get("layout") == "resume" else "cv.html.j2"
     data["theme"] = {**DEFAULT_THEME, **data.get("theme", {})}
     data.setdefault("meta", {})
     env = Environment(loader=FileSystemLoader(ROOT / "templates"),
@@ -52,7 +55,7 @@ def html_to_pdf(html_path: Path, pdf_path: Path, title: str, author: str):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("data", type=Path, help="JSON file containing CV data")
+    ap.add_argument("data", type=Path, help="JSON file containing CV or resume data")
     ap.add_argument("-o", "--out", type=Path, help="output PDF path (default: output/<name>.pdf)")
     ap.add_argument("--html", action="store_true", help="also keep the HTML file")
     a = ap.parse_args()

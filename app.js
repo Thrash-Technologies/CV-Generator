@@ -2,9 +2,19 @@
 // Copyright (C) 2026 Muhammad Zaini. GPL-3.0-or-later. See LICENSE.
 "use strict";
 
-const TEMPLATE_URL = "templates/cv.html.j2";
-const EXAMPLE_URL = "data/example.json";
-const STORE_KEY = "cv-generator-data";
+const TEMPLATE_URLS = {
+  cv: "templates/cv.html.j2",
+  resume: "templates/resume.html.j2",
+};
+const EXAMPLE_URLS = {
+  cv: "data/example.json",
+  resume: "data/example-resume.json",
+};
+const STORE_KEYS = {
+  cv: "cv-generator-data",
+  resume: "resume-generator-data",
+};
+const LAST_LAYOUT_KEY = "document-generator-last-layout";
 const A4_WIDTH_PX = 793; // A4 @ 96dpi (210mm)
 
 const DEFAULT_THEME = {
@@ -33,7 +43,7 @@ const placeholder = $("placeholder");
 const statusEl = $("status");
 const formBox = $("sections-form");
 
-let templateSrc = "";
+let templateSrc = {};
 let data = null;          // parsed CV data (single source of truth)
 let saveTimer = null;
 let renderTimer = null;
@@ -51,6 +61,14 @@ function esc(s) {
 
 function splitLines(v) {
   return v.split("\n").map((s) => s.trim()).filter(Boolean);
+}
+
+function layoutOf(obj = data) {
+  return obj && obj.layout === "resume" ? "resume" : "cv";
+}
+
+function storeKey() {
+  return STORE_KEYS[layoutOf()];
 }
 
 function setPath(obj, path, value) {
@@ -77,7 +95,8 @@ function persist() {
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try {
-      localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      localStorage.setItem(storeKey(), JSON.stringify(data));
+      localStorage.setItem(LAST_LAYOUT_KEY, layoutOf());
     } catch (_) { /* storage full/blocked: preview still works */ }
   }, 300);
 }
@@ -90,14 +109,14 @@ function fontLink(font) {
 }
 
 function render() {
-  if (!templateSrc || !data) return;
+  if (!data) return;
 
   const theme = { ...DEFAULT_THEME, ...(data.theme || {}) };
   const ctx = { ...data, theme, meta: data.meta || {} };
 
   let html;
   try {
-    html = nunjucks.renderString(templateSrc, ctx);
+    html = nunjucks.renderString(templateSrc[layoutOf()], ctx);
   } catch (err) {
     setStatus(`Template error: ${err.message}`, "err");
     return;
@@ -250,6 +269,32 @@ function sectionCard(s, idx) {
 
 function renderForm() {
   if (!data) return;
+  const identity = $("f-id");
+  if (layoutOf() === "resume") {
+    const profile = data.profile || {};
+    $("content-label").textContent = "Resume content";
+    identity.innerHTML = `
+      <div class="field"><label>Full name</label><input data-path="profile.name" placeholder="Jane Doe" value="${esc(profile.name || "")}"></div>
+      <div class="field"><label>Professional title</label><input data-path="profile.role" placeholder="Software Engineer" value="${esc(profile.role || "")}"></div>
+      <div class="grid2">
+        <div class="field"><label>Email</label><input data-path="profile.email" placeholder="jane@example.com" value="${esc(profile.email || "")}"></div>
+        <div class="field"><label>Phone</label><input data-path="profile.phone" placeholder="+1 555 555 5555" value="${esc(profile.phone || "")}"></div>
+        <div class="field"><label>Location</label><input data-path="profile.location" placeholder="City, Country" value="${esc(profile.location || "")}"></div>
+        <div class="field"><label>Website</label><input data-path="profile.website" placeholder="https://example.com" value="${esc(profile.website || "")}"></div>
+        <div class="field"><label>LinkedIn URL</label><input data-path="profile.linkedin" placeholder="https://linkedin.com/in/…" value="${esc(profile.linkedin || "")}"></div>
+        <div class="field"><label>GitHub URL</label><input data-path="profile.github" placeholder="https://github.com/…" value="${esc(profile.github || "")}"></div>
+      </div>
+      <div class="field"><label>Professional summary</label><textarea data-path="summary" placeholder="A short overview of your experience and strengths…">${esc(data.summary || "")}</textarea></div>`;
+    formBox.innerHTML = resumeForm();
+    $("addbar").hidden = true;
+    $("data-help").hidden = true;
+    return;
+  }
+
+  $("content-label").textContent = "Sections";
+  identity.innerHTML = `
+    <div class="field"><label>Full name</label><input data-path="header.name" placeholder="Jane Doe"></div>
+    <div class="field"><label>Tagline / professional title</label><input data-path="header.tagline" placeholder="Lead Game Developer"></div>`;
   data.header = data.header || {};
   data.sections = data.sections || [];
 
@@ -259,6 +304,44 @@ function renderForm() {
   formBox.innerHTML = data.sections.length
     ? data.sections.map(sectionCard).join("")
     : `<div class="empty">No sections yet — add one below.</div>`;
+  $("addbar").hidden = false;
+  $("data-help").hidden = false;
+}
+
+function resumeForm() {
+  const field = (path, value, placeholder) =>
+    `<input data-path="${path}" value="${esc(value || "")}" placeholder="${placeholder}">`;
+  const bullets = (path, values) =>
+    `<textarea data-path="${path}" data-lines placeholder="One achievement per line…">${esc((values || []).join("\n"))}</textarea>`;
+  const card = (kind, idx, body) => `
+    <div class="entrycard">
+      <div class="cardhead"><span class="flabel">${kind} ${idx + 1}</span>
+        <button class="mini danger" data-act="del-resume-item" data-kind="${kind.toLowerCase()}" data-i="${idx}">Remove</button>
+      </div>${body}</div>`;
+  const section = (title, items, renderItem, kind) => `
+    <div class="resume-section">
+      <div class="resume-title">${title}</div>
+      ${items.map(renderItem).join("")}
+      <button class="mini" data-act="add-resume-item" data-kind="${kind}">+ Add ${kind}</button>
+    </div>`;
+
+  return `
+    ${section("Experience", data.experience, (item, i) => card("Experience", i, `
+      ${field(`experience.${i}.company`, item.company, "Company")}
+      <div class="row">${field(`experience.${i}.role`, item.role, "Role")}${field(`experience.${i}.date`, item.date, "Dates")}</div>
+      ${field(`experience.${i}.location`, item.location, "Location (optional)")}
+      ${bullets(`experience.${i}.bullets`, item.bullets)}`), "experience")}
+    ${section("Projects", data.projects, (item, i) => card("Project", i, `
+      ${field(`projects.${i}.name`, item.name, "Project name")}
+      <div class="row">${field(`projects.${i}.role`, item.role, "Role")}${field(`projects.${i}.date`, item.date, "Date")}</div>
+      ${bullets(`projects.${i}.bullets`, item.bullets)}`), "project")}
+    ${section("Education", data.education, (item, i) => card("Education", i, `
+      ${field(`education.${i}.school`, item.school, "School")}
+      <div class="row">${field(`education.${i}.degree`, item.degree, "Degree")}${field(`education.${i}.date`, item.date, "Dates")}</div>
+      ${field(`education.${i}.details`, item.details, "Additional details (optional)")}`), "education")}
+    ${section("Skills", data.skills, (item, i) => card("Skills", i, `
+      ${field(`skills.${i}.category`, item.category, "Category")}
+      <textarea data-path="skills.${i}.items" data-lines placeholder="One skill per line…">${esc((item.items || []).join("\n"))}</textarea>`), "skills")}`;
 }
 
 function commit() {
@@ -283,14 +366,30 @@ function syncThemeInputs() {
 
 function loadObject(obj, { save = true } = {}) {
   data = obj;
-  data.header = data.header || {};
-  data.sections = data.sections || [];
-  // sanitize section shapes so the form can rely on them
-  for (const s of data.sections) {
-    if (s.type === "entries") s.entries = s.entries || [];
-    if (s.type === "groups") s.groups = s.groups || [];
-    if (s.type === "contact") s.columns = s.columns || [];
-    if (s.type === "bullets") s.items = s.items || [];
+  data.layout = layoutOf(data);
+  $("document-type").value = data.layout;
+  try {
+    localStorage.setItem(LAST_LAYOUT_KEY, data.layout);
+  } catch (_) { /* storage blocked: the selected layout remains in memory */ }
+  if (data.layout === "resume") {
+    data.profile = data.profile || {};
+    data.experience = data.experience || [];
+    data.projects = data.projects || [];
+    data.education = data.education || [];
+    data.skills = data.skills || [];
+    for (const item of [...data.experience, ...data.projects]) item.bullets = item.bullets || [];
+    for (const item of data.skills) item.items = item.items || [];
+  }
+  if (data.layout === "cv") {
+    data.header = data.header || {};
+    data.sections = data.sections || [];
+    // sanitize section shapes so the form can rely on them
+    for (const s of data.sections) {
+      if (s.type === "entries") s.entries = s.entries || [];
+      if (s.type === "groups") s.groups = s.groups || [];
+      if (s.type === "contact") s.columns = s.columns || [];
+      if (s.type === "bullets") s.items = s.items || [];
+    }
   }
   syncEditor();
   syncThemeInputs();
@@ -304,11 +403,8 @@ function applyEditor() {
   renderTimer = setTimeout(() => {
     try {
       const obj = JSON.parse(editor.value);
-      data = obj;
-      syncThemeInputs();
-      renderForm();
+      loadObject(obj, { save: false });
       persist();
-      render();
       setStatus("Preview updated.", "ok");
     } catch (err) {
       setStatus(`Invalid JSON — ${err.message} (showing last valid preview)`, "err");
@@ -318,13 +414,14 @@ function applyEditor() {
 
 /* ---------------- actions ---------------- */
 
-async function loadExample() {
+async function loadExample(layout = layoutOf()) {
   try {
-    const res = await fetch(EXAMPLE_URL, { cache: "no-store" });
+    const res = await fetch(EXAMPLE_URLS[layout], { cache: "no-store" });
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     loadObject(await res.json());
     setStatus("Loaded example data. Replace it with your own.", "ok");
   } catch (err) {
+    $("document-type").value = layoutOf();
     setStatus(`Failed to load example: ${err.message}`, "err");
   }
 }
@@ -334,14 +431,14 @@ function downloadJson() {
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = "cv-data.json";
+  a.download = `${layoutOf()}-data.json`;
   a.click();
   URL.revokeObjectURL(url);
   setStatus("JSON downloaded.", "ok");
 }
 
 async function savePdf() {
-  setStatus('In the print dialog choose "Save as PDF" (A4). Dark theme: enable "Background graphics".', "info");
+  setStatus('In the print dialog choose "Save as PDF" (A4). Enable "Background graphics" to preserve the theme.', "info");
   await fontsReady;
   try {
     preview.contentWindow.focus();
@@ -381,7 +478,7 @@ function wire() {
     const act = btn.dataset.act;
     const idx = Number(btn.dataset.idx);
     const i = Number(btn.dataset.i);
-    const S = data.sections;
+    const S = data.sections || [];
     const sec = S[idx];
 
     switch (act) {
@@ -423,6 +520,25 @@ function wire() {
       case "del-item":
         sec.columns[btn.dataset.c].splice(i, 1);
         break;
+      case "add-resume-item": {
+        const kind = btn.dataset.kind;
+        const targets = {
+          experience: ["experience", { company: "", role: "", location: "", date: "", bullets: [] }],
+          project: ["projects", { name: "", role: "", date: "", bullets: [] }],
+          education: ["education", { school: "", degree: "", date: "", details: "" }],
+          skills: ["skills", { category: "", items: [] }],
+        };
+        if (!targets[kind]) return;
+        const [key, item] = targets[kind];
+        data[key].push(item);
+        break;
+      }
+      case "del-resume-item": {
+        const key = { experience: "experience", project: "projects", education: "education", skills: "skills" }[btn.dataset.kind];
+        if (!key) return;
+        data[key].splice(i, 1);
+        break;
+      }
       default:
         return;
     }
@@ -453,8 +569,29 @@ function wire() {
   $("btn-print").addEventListener("click", savePdf);
 
   $("btn-reset").addEventListener("click", () => {
-    localStorage.removeItem(STORE_KEY);
+    localStorage.removeItem(storeKey());
     loadExample();
+  });
+
+  $("document-type").addEventListener("change", async (e) => {
+    if (data) {
+      clearTimeout(saveTimer);
+      try {
+        localStorage.setItem(storeKey(), JSON.stringify(data));
+      } catch (_) { /* storage full/blocked: the in-memory document remains usable */ }
+    }
+    const layout = e.target.value;
+    const saved = localStorage.getItem(STORE_KEYS[layout]);
+    if (saved) {
+      try {
+        loadObject(JSON.parse(saved), { save: false });
+        setStatus(`Restored your saved ${layout}.`, "ok");
+        return;
+      } catch (err) {
+        setStatus(`Saved ${layout} data is invalid: ${err.message}`, "err");
+      }
+    }
+    await loadExample(layout);
   });
 
   $("file-input").addEventListener("change", async (e) => {
@@ -482,16 +619,22 @@ async function init() {
   nunjucks.configure({ autoescape: true });
 
   try {
-    const res = await fetch(TEMPLATE_URL, { cache: "no-store" });
-    if (!res.ok) throw new Error(`HTTP ${res.status}`);
-    templateSrc = await res.text();
+    const templates = await Promise.all(Object.entries(TEMPLATE_URLS).map(async ([layout, url]) => {
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error(`${url}: HTTP ${res.status}`);
+      return [layout, await res.text()];
+    }));
+    templateSrc = Object.fromEntries(templates);
   } catch (err) {
-    setStatus(`Cannot load template (${TEMPLATE_URL}): ${err.message}`, "err");
+    setStatus(`Cannot load document template: ${err.message}`, "err");
     return;
   }
 
   // restore last session, else example data
-  const stored = localStorage.getItem(STORE_KEY);
+  const preferredLayout = localStorage.getItem(LAST_LAYOUT_KEY);
+  const stored = (STORE_KEYS[preferredLayout] && localStorage.getItem(STORE_KEYS[preferredLayout]))
+    || localStorage.getItem(STORE_KEYS.cv)
+    || localStorage.getItem(STORE_KEYS.resume);
   if (stored) {
     try {
       loadObject(JSON.parse(stored), { save: false });
