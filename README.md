@@ -1,8 +1,8 @@
 <div align="left">
 
-# CV & Resume Generator
+# CV, Resume & Portfolio Generator
 
-**Turn JSON data into a dark-themed, gold-accented A4 CV or resume.**
+**Turn JSON data into a dark-themed, gold-accented A4 CV, resume, or portfolio.**
 
 ![Python](https://img.shields.io/badge/Python-fed001?style=for-the-badge&logo=python&logoColor=1a1a00)
 ![Jinja2](https://img.shields.io/badge/Jinja2-2d2d2d?style=for-the-badge&logo=jinja&logoColor=fed001)
@@ -25,7 +25,8 @@
 
 ## Features
 
-- **Two document layouts**: keep the flexible section-based CV or create a structured resume.
+- **Three document layouts**: build a flexible CV, structured resume, or project-focused portfolio.
+- **Alternating portfolio pages**: project descriptions, images, demos, downloads, and source links use a two-column layout.
 - **Data separated from design**: content lives in JSON, presentation lives in its template.
 - **Real text**: the generated PDF can be selected/copied and is ATS-friendly — not an image.
 - **Active links** for email, GitHub, portfolio, and more.
@@ -52,12 +53,14 @@ The default font is [DM Sans](https://fonts.google.com/specimen/DM+Sans). Instal
 # 1. Copy the sample data, then fill it in with your own
 cp data/example.json data/my-cv.json
 cp data/example-resume.json data/my-resume.json
+cp data/example-portfolio.json data/my-portfolio.json
 
 # 2. Generate
 python generate.py data/my-cv.json              # -> output/my-cv.pdf
 python generate.py data/my-cv.json -o cv.pdf    # specify output path
 python generate.py data/my-cv.json --html       # also keep the HTML file
 python generate.py data/my-resume.json          # layout selected by its "layout": "resume"
+python generate.py data/my-portfolio.json       # layout selected by its "layout": "portfolio"
 ```
 
 Resume JSON uses a profile and dedicated content arrays (`experience`, `projects`,
@@ -65,11 +68,18 @@ Resume JSON uses a profile and dedicated content arrays (`experience`, `projects
 `data/example.json` and CV format remain unchanged. Documents without `"layout": "resume"`
 continue to use the original CV template.
 
+Portfolio JSON uses `title` and an ordered `projects` array. Each project can provide a
+`title`, `subtitle`, `paragraphs`, optional `image`, and `demo`, `download`, or `github`
+URLs. Projects alternate text/image sides to match the supplied portfolio design. Use
+`data/example-portfolio.json` to see the complete format. Its image URLs are external
+YouTube thumbnails from the sample projects; replace them with your own image URLs or
+leave `image` blank.
+
 ## Web version (GitHub Pages)
 
 The repo doubles as a static website: `index.html` + `app.js` render each document's Jinja-compatible template **entirely in your browser** (via [nunjucks](https://mozilla.github.io/nunjucks/)) — no server, no upload.
 
-- **CV and resume layouts** — switch document types; each has its own sample and local save
+- **CV, resume, and portfolio layouts** — switch document types; each has its own sample and local save
 - **Live preview** — edits apply as you type
 - **Theme editor** — colors, font, and base size via UI controls (writes to the JSON)
 - **Save as PDF** — uses the browser print dialog → *"Save as PDF"* (A4). Output is real selectable text, same as the CLI
@@ -133,8 +143,15 @@ The resume layout uses a separate top-level shape:
 | `projects` | Selected projects | `[{name, role?, date?, bullets?}]` |
 | `education` | Education history | `[{school, degree?, date?, details?}]` |
 
-Use `data/example-resume.json` as a complete resume example. Both document types accept
-the same optional `theme` object.
+Use `data/example-resume.json` as a complete resume example. The portfolio layout uses:
+
+| Key | Content | Fields |
+|---|---|---|
+| `layout` | Selects portfolio rendering | `"portfolio"` |
+| `title` | Centered page heading | String |
+| `projects` | Ordered portfolio entries | `[{title, subtitle?, paragraphs: ["..."], image?, demo?, download?, github?}]` |
+
+All document types accept the same optional `theme` object.
 
 ## Theme
 
@@ -149,8 +166,7 @@ the same optional `theme` object.
 }
 ```
 
-All keys are optional. To change the CV layout, edit `templates/cv.html.j2`; edit
-`templates/resume.html.j2` for the resume layout.
+All keys are optional. Edit the corresponding file in `templates/` to change a layout.
 
 ## Project structure
 
@@ -161,9 +177,11 @@ cv-generator/
 ├── generate.py              # JSON -> HTML -> PDF (CLI)
 ├── templates/cv.html.j2     # CV presentation (shared by CLI & web)
 ├── templates/resume.html.j2 # resume presentation (shared by CLI & web)
+├── templates/portfolio.html.j2 # portfolio presentation (shared by CLI & web)
 ├── data/
-│   ├── example.json         # CV sample data (fictional)
-│   └── example-resume.json  # resume sample data (fictional)
+│   ├── example.json         # CV sample data
+│   ├── example-resume.json  # resume sample data
+│   └── example-portfolio.json # portfolio sample data
 ├── docs/                    # screenshots for README
 ├── requirements.txt
 ├── LICENSE                  # GPL-3.0

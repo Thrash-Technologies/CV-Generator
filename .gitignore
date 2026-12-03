@@ -1,7 +1,8 @@
-# Personal data: CV JSON files are not committed (except the fictional example)
+# Personal data: document JSON files are not committed (except public examples)
 data/*.json
 !data/example.json
 !data/example-resume.json
+!data/example-portfolio.json
 
 # Generated output (contains personal data)
 output/

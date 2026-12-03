@@ -5,7 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#171717">
-<title>CV Generator — Web</title>
+<title>CV, Resume &amp; Portfolio Generator — Web</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23fed001'/%3E%3Ctext x='50' y='68' text-anchor='middle' font-family='sans-serif' font-size='48' font-weight='700' fill='%23171717'%3ECV%3C/text%3E%3C/svg%3E">
 <style>
   :root {
@@ -209,7 +209,7 @@
 <body>
 
 <header>
-  <h1>CV &amp; Resume <span>Generator</span></h1>
+  <h1>CV, Resume &amp; Portfolio <span>Generator</span></h1>
   <p>Fill the form → A4 PDF — runs entirely in your browser</p>
   <div class="badge">No server · No upload</div>
 </header>
@@ -221,10 +221,11 @@
         <select id="document-type" aria-label="Document type">
           <option value="cv">CV</option>
           <option value="resume">Resume</option>
+          <option value="portfolio">Portfolio</option>
         </select>
       </label>
       <button id="btn-example" title="Load the sample data">Load example</button>
-      <label class="filebtn" title="Open a CV or resume JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
+      <label class="filebtn" title="Open a CV, resume, or portfolio JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
       <button id="btn-download" title="Save your data as a JSON file">Download JSON</button>
       <button id="btn-reset" title="Clear browser-stored data">Reset</button>
       <button class="primary" id="btn-print">Save as PDF</button>
@@ -303,7 +304,7 @@
 
   <section id="preview-wrap">
     <div id="placeholder">Your document preview appears here.<br>Fill the form on the left to get started.</div>
-    <div id="stage" hidden><iframe id="preview" title="CV preview"></iframe></div>
+    <div id="stage" hidden><iframe id="preview" title="Document preview"></iframe></div>
   </section>
 </main>
 
