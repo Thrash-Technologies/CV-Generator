@@ -8,6 +8,7 @@
     {
       "title": "CLOUDHARBOR — SAMPLE GAME PROJECT",
       "subtitle": "FICTIONAL STUDIO — TEAM PROJECT — GAMEPLAY PROGRAMMER",
+      "image": "https://placehold.co/1200x675/png?text=Cloudharbor",
       "demo": "https://example.com/cloudharbor/demo",
       "download": "https://example.com/cloudharbor/download",
       "github": "https://github.com/example/cloudharbor",
@@ -21,6 +22,7 @@
     {
       "title": "PAPER TRAILS — SAMPLE DESIGN PROJECT",
       "subtitle": "FICTIONAL PROJECT — PROJECT DESIGNER",
+      "image": "https://placehold.co/1200x675/png?text=Paper+Trails",
       "demo": "https://example.com/paper-trails",
       "paragraphs": [
         "Paper Trails is a fictional narrative puzzle game about a small-town archive. Players organize letters and photographs to uncover how the town changed over several generations.",
@@ -32,6 +34,7 @@
     {
       "title": "LITTLE GREENHOUSE — SAMPLE WEB APP",
       "subtitle": "FICTIONAL PROJECT — FRONT-END DEVELOPER",
+      "image": "https://placehold.co/1200x675/png?text=Little+Greenhouse",
       "demo": "https://example.com/little-greenhouse",
       "github": "https://github.com/example/little-greenhouse",
       "paragraphs": [
