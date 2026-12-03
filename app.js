@@ -29,13 +29,6 @@ const DEFAULT_THEME = {
   base_size: 12.6,
 };
 
-const PORTFOLIO_THEME = {
-  bg: "#ffffff",
-  text: "#333333",
-  heading: "#222222",
-  accent: "#d0a900",
-};
-
 const SECTION_TYPES = ["entries", "paragraph", "contact", "groups", "bullets"];
 const TYPE_LABEL = {
   entries: "ENTRIES",
@@ -121,11 +114,7 @@ function fontLink(font) {
 function render() {
   if (!data) return;
 
-  const theme = {
-    ...DEFAULT_THEME,
-    ...(layoutOf() === "portfolio" ? PORTFOLIO_THEME : {}),
-    ...(data.theme || {}),
-  };
+  const theme = { ...DEFAULT_THEME, ...(data.theme || {}) };
   const ctx = { ...data, theme, meta: data.meta || {} };
 
   let html;
@@ -403,11 +392,7 @@ function syncEditor() {
 }
 
 function syncThemeInputs() {
-  const theme = {
-    ...DEFAULT_THEME,
-    ...(layoutOf() === "portfolio" ? PORTFOLIO_THEME : {}),
-    ...(data.theme || {}),
-  };
+  const theme = { ...DEFAULT_THEME, ...(data.theme || {}) };
   $("th-bg").value = theme.bg;
   $("th-text").value = theme.text;
   $("th-heading").value = theme.heading;

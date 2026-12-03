@@ -70,11 +70,12 @@ continue to use the original CV template.
 
 Portfolio JSON uses `title` and an ordered `projects` array. Each project can provide a
 `title`, `subtitle`, `paragraphs`, optional `image`, and `demo`, `download`, or `github`
-URLs. Projects alternate text/image sides to match the supplied portfolio design. Use
+URLs. Projects alternate text/image sides to match the supplied portfolio design.
 `data/example-portfolio.json` contains fictional placeholder projects and example.com
-links; replace them with your own content. Portfolio documents default to a light
-background with dark text, while CV and resume documents keep the existing dark theme.
-Project images are optional; when omitted, the layout shows a neutral image placeholder.
+links; replace them with your own content. Portfolio images use a 16:9 frame to match
+common project screenshots and avoid empty letterbox space. Project images are optional;
+when omitted, the layout shows a neutral image placeholder. All layouts use the same
+dark theme defaults unless a custom `theme` is supplied.
 
 ## Web version (GitHub Pages)
 
