@@ -1,6 +1,6 @@
 # AGENTS.md
 
-CV and resume generator: JSON → Jinja2 HTML → PDF (CLI), plus a serverless web version rendering the same respective template in the browser.
+CV, resume, and portfolio generator: JSON → Jinja2 HTML → PDF (CLI), plus a serverless web version rendering the respective template in the browser.
 
 ## Commands
 
@@ -11,6 +11,7 @@ playwright install chromium         # once — required by generate.py
 python generate.py data/example.json              # -> output/example.pdf (deletes intermediate HTML)
 python generate.py data/example.json --html       # keep the .html next to the PDF
 python generate.py data/example-resume.json       # resume layout selected by layout: "resume"
+python generate.py data/example-portfolio.json    # portfolio layout selected by layout: "portfolio"
 
 python -m http.server 8000           # web version; must use a server, not file:// (fetches template + data)
 ```
@@ -19,7 +20,7 @@ No test suite, linter, or CI exists. Verify changes by running the CLI once and 
 
 ## Hard constraints
 
-- **Both templates are rendered by two engines**: Jinja2 (CLI) and nunjucks (browser, via CDN). Only syntax valid in *both* works — standard tags (`for`/`if`/`elif`, `loop.first`), filters like `| default(...)`, and common filters like `join`. No Jinja extensions, custom filters, or nunjucks-only features.
+- **All templates are rendered by two engines**: Jinja2 (CLI) and nunjucks (browser, via CDN). Only syntax valid in *both* works — standard tags (`for`/`if`/`elif`, `loop.first`), filters like `| default(...)`, and common filters like `join`. No Jinja extensions, custom filters, or nunjucks-only features.
 - **`DEFAULT_THEME` is duplicated**: `generate.py` (dict at top) and `app.js` (`DEFAULT_THEME`). Keep in sync when changing theme keys/defaults. All theme keys are optional; both sides merge over defaults.
 - **Adding a section `type` requires touching 4 places**: branch in `templates/cv.html.j2`; in `app.js` — `SECTION_TYPES`, `TYPE_LABEL`, `newSection()` (default shape), `sectionCard()` (form branch); table in `README.md`. Types today: `contact`, `paragraph`, `entries`, `groups`, `bullets`.
 - **Form fields bind via `data-path`, not IDs**: inputs in `sectionCard()` carry `data-path="sections.N.entries.M.title"`; `wire()`'s delegated `input` listener routes them through `setPath()`. Structural add/remove buttons use `data-act` handled by a `switch` in `wire()` — a new action needs a case there. Static index.html controls *are* ID-coupled to `$("element-id")` calls; renaming one side silently breaks the other.
@@ -28,9 +29,9 @@ No test suite, linter, or CI exists. Verify changes by running the CLI once and 
 
 ## Data & privacy (gitignore is load-bearing)
 
-- `data/*.json` ignored **except** the public examples (`example.json` and `example-resume.json`) — personal CV/resume data must never be committed. `output/` also ignored.
+- `data/*.json` ignored **except** the public examples (`example.json`, `example-resume.json`, and `example-portfolio.json`) — personal CV/resume/portfolio data must never be committed. `output/` also ignored.
 - `.nojekyll` must stay: GitHub Pages serves the repo root as-is, no build step. Deployment = push + Pages "Deploy from a branch" (`main`, `/ (root)`).
-- Web version keeps data only in `localStorage` (`cv-generator-data` and `resume-generator-data`); no network upload.
+- Web version keeps data only in `localStorage` (`cv-generator-data`, `resume-generator-data`, and `portfolio-generator-data`); no network upload.
 
 ## Conventions
 

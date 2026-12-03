@@ -1,0 +1,70 @@
+<!doctype html>
+<!-- Portfolio Generator (c) 2026 Muhammad Zaini - GPL-3.0-or-later. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ meta.title | default(title | default("Portfolio")) }}</title>
+<style>
+  :root {
+    --bg: {{ theme.bg }};
+    --text: {{ theme.text }};
+    --heading: {{ theme.heading }};
+    --accent: {{ theme.accent }};
+    --font: "{{ theme.font }}", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --base: {{ theme.base_size }}px;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font);
+    font-size: var(--base); line-height: 1.55; padding: 0 52px 0 45px;
+  }
+  a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+  header { padding: 52px 0 34px; text-align: center; }
+  header h1 { color: var(--heading); font-size: 30px; letter-spacing: .3px; }
+  .rule { border: 0; height: 1.5px; background: var(--accent); }
+  .project { padding: 38px 0 44px; break-inside: avoid; }
+  .project-grid { display: grid; grid-template-columns: minmax(0, 1fr) 310px; gap: 30px; align-items: start; }
+  .project.reverse .project-copy { order: 2; }
+  .project.reverse .project-aside { order: 1; }
+  .project-copy, .project-aside { min-width: 0; }
+  .project h2 { color: var(--heading); font-size: calc(var(--base) + 2px); line-height: 1.35; margin-bottom: 12px; }
+  .project .subtitle { color: var(--heading); font-size: calc(var(--base) + 1px); margin-bottom: 16px; }
+  .project-copy p { margin-bottom: 16px; }
+  .project-copy p:last-child { margin-bottom: 0; }
+  .project-image { display: block; width: 100%; max-height: 230px; object-fit: cover; margin-bottom: 16px; }
+  .links { list-style: none; }
+  .links li { margin-bottom: 12px; }
+  .links strong { color: var(--heading); }
+  @media screen and (max-width: 720px) {
+    body { padding: 0 24px; }
+    .project-grid { grid-template-columns: minmax(0, 1fr) 38%; gap: 20px; }
+  }
+</style>
+</head>
+<body>
+<header><h1>{{ title | default("PORTFOLIO") }}</h1></header>
+<hr class="rule">
+{% for project in projects %}
+<article class="project{% if loop.index % 2 == 0 %} reverse{% endif %}">
+  <div class="project-grid">
+    <div class="project-copy">
+      <h2>{{ project.title }}</h2>
+      {% if project.subtitle %}<div class="subtitle">{{ project.subtitle }}</div>{% endif %}
+      {% for paragraph in project.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
+    </div>
+    <aside class="project-aside">
+      {% if project.image %}<img class="project-image" src="{{ project.image }}" alt="{{ project.title }}">{% endif %}
+      <ul class="links">
+        {% if project.demo %}<li><strong>Demo:</strong> <a href="{{ project.demo }}">{{ project.demo }}</a></li>{% endif %}
+        {% if project.download %}<li><strong>Download:</strong> <a href="{{ project.download }}">{{ project.download }}</a></li>{% endif %}
+        {% if project.github %}<li><strong>GitHub:</strong> <a href="{{ project.github }}">{{ project.github }}</a></li>{% endif %}
+      </ul>
+    </aside>
+  </div>
+</article>
+<hr class="rule">
+{% endfor %}
+</body>
+</html>

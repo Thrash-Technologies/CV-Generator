@@ -5,14 +5,17 @@
 const TEMPLATE_URLS = {
   cv: "templates/cv.html.j2",
   resume: "templates/resume.html.j2",
+  portfolio: "templates/portfolio.html.j2",
 };
 const EXAMPLE_URLS = {
   cv: "data/example.json",
   resume: "data/example-resume.json",
+  portfolio: "data/example-portfolio.json",
 };
 const STORE_KEYS = {
   cv: "cv-generator-data",
   resume: "resume-generator-data",
+  portfolio: "portfolio-generator-data",
 };
 const LAST_LAYOUT_KEY = "document-generator-last-layout";
 const A4_WIDTH_PX = 793; // A4 @ 96dpi (210mm)
@@ -44,7 +47,7 @@ const statusEl = $("status");
 const formBox = $("sections-form");
 
 let templateSrc = {};
-let data = null;          // parsed CV data (single source of truth)
+let data = null;          // parsed document data (single source of truth)
 let saveTimer = null;
 let renderTimer = null;
 let fontsReady = Promise.resolve();
@@ -64,7 +67,7 @@ function splitLines(v) {
 }
 
 function layoutOf(obj = data) {
-  return obj && obj.layout === "resume" ? "resume" : "cv";
+  return obj && ["resume", "portfolio"].includes(obj.layout) ? obj.layout : "cv";
 }
 
 function storeKey() {
@@ -270,6 +273,16 @@ function sectionCard(s, idx) {
 function renderForm() {
   if (!data) return;
   const identity = $("f-id");
+  if (layoutOf() === "portfolio") {
+    $("content-label").textContent = "Projects";
+    identity.innerHTML = `
+      <div class="field"><label>Portfolio heading</label><input data-path="title" placeholder="PORTFOLIO" value="${esc(data.title || "PORTFOLIO")}"></div>`;
+    formBox.innerHTML = portfolioForm();
+    $("addbar").hidden = true;
+    $("data-help").hidden = true;
+    return;
+  }
+
   if (layoutOf() === "resume") {
     const profile = data.profile || {};
     $("content-label").textContent = "Resume content";
@@ -344,6 +357,30 @@ function resumeForm() {
       <textarea data-path="skills.${i}.items" data-lines placeholder="One skill per line…">${esc((item.items || []).join("\n"))}</textarea>`), "skills")}`;
 }
 
+function portfolioForm() {
+  const field = (path, value, placeholder) =>
+    `<input data-path="${path}" value="${esc(value || "")}" placeholder="${placeholder}">`;
+  const projects = data.projects.map((project, i) => `
+    <div class="entrycard">
+      <div class="cardhead"><span class="flabel">Project ${i + 1}</span>
+        <button class="mini danger" data-act="del-portfolio-project" data-i="${i}">Remove</button>
+      </div>
+      ${field(`projects.${i}.title`, project.title, "Project title")}
+      ${field(`projects.${i}.subtitle`, project.subtitle, "Team, role, and event")}
+      <div class="field"><label>Project description and story</label>
+        <textarea data-path="projects.${i}.paragraphs" data-lines placeholder="One paragraph per line…">${esc((project.paragraphs || []).join("\n"))}</textarea>
+      </div>
+      ${field(`projects.${i}.image`, project.image, "Image URL (optional)")}
+      <div class="row">
+        ${field(`projects.${i}.demo`, project.demo, "Demo URL")}
+        ${field(`projects.${i}.download`, project.download, "Download URL")}
+      </div>
+      ${field(`projects.${i}.github`, project.github, "GitHub URL")}
+    </div>`).join("");
+  return `${projects || `<div class="empty">Add a project to start your portfolio.</div>`}
+    <button class="mini" data-act="add-portfolio-project">+ Add project</button>`;
+}
+
 function commit() {
   syncEditor();
   persist();
@@ -379,6 +416,11 @@ function loadObject(obj, { save = true } = {}) {
     data.skills = data.skills || [];
     for (const item of [...data.experience, ...data.projects]) item.bullets = item.bullets || [];
     for (const item of data.skills) item.items = item.items || [];
+  }
+  if (data.layout === "portfolio") {
+    data.title = data.title || "PORTFOLIO";
+    data.projects = data.projects || [];
+    for (const project of data.projects) project.paragraphs = project.paragraphs || [];
   }
   if (data.layout === "cv") {
     data.header = data.header || {};
@@ -539,6 +581,20 @@ function wire() {
         data[key].splice(i, 1);
         break;
       }
+      case "add-portfolio-project":
+        (data.projects = data.projects || []).push({
+          title: "",
+          subtitle: "",
+          paragraphs: [],
+          image: "",
+          demo: "",
+          download: "",
+          github: "",
+        });
+        break;
+      case "del-portfolio-project":
+        data.projects.splice(i, 1);
+        break;
       default:
         return;
     }
