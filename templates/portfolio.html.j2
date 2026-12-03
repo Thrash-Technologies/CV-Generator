@@ -33,9 +33,12 @@
   .project .subtitle { color: var(--heading); font-size: calc(var(--base) + 1px); margin-bottom: 16px; }
   .project-copy p { margin-bottom: 16px; }
   .project-copy p:last-child { margin-bottom: 0; }
-  .project-image { display: block; width: 100%; max-height: 230px; object-fit: cover; margin-bottom: 16px; }
+  .project-image {
+    display: block; width: 100%; height: auto; aspect-ratio: 16 / 9;
+    object-fit: cover; margin-bottom: 16px;
+  }
   .project-image.placeholder {
-    min-height: 170px; background: #eef0f2; color: #626b75;
+    background: #eef0f2; color: #626b75;
     display: grid; place-items: center; font-size: 13px;
   }
   .links { list-style: none; }
