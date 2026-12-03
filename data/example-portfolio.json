@@ -1,72 +1,44 @@
 {
   "layout": "portfolio",
   "meta": {
-    "title": "Portfolio"
+    "title": "Sample Portfolio"
   },
-  "title": "PORTFOLIO",
-  "theme": {
-    "bg": "#2d2d2d",
-    "text": "#d9d9d9",
-    "heading": "#fafafa",
-    "accent": "#fed001",
-    "font": "DM Sans",
-    "base_size": 12.6
-  },
+  "title": "PORTFOLIO — SAMPLE CONTENT",
   "projects": [
     {
-      "title": "PANDORA'S SNAKE — GAMESEED 2026, SLAFURRY STUDIOS",
-      "subtitle": "TEAM PROJECT (11 members) — Project Lead & Technical Designer",
-      "image": "https://img.youtube.com/vi/OZleQY8Gmlg/hqdefault.jpg",
-      "demo": "https://youtu.be/OZleQY8Gmlg",
-      "download": "https://lordzaini.itch.io/pandoras-snake",
-      "github": "https://github.com/Slafurry-Studios/Pandora-Snake",
+      "title": "CLOUDHARBOR — SAMPLE GAME PROJECT",
+      "subtitle": "FICTIONAL STUDIO — TEAM PROJECT — GAMEPLAY PROGRAMMER",
+      "demo": "https://example.com/cloudharbor/demo",
+      "download": "https://example.com/cloudharbor/download",
+      "github": "https://github.com/example/cloudharbor",
       "paragraphs": [
-        "Pandora's Snake is an absurd comedy action-destruction game about Pandora, a reckless witch streamer, and Jormungandr, the legendary World Serpent, equipped with a machine gun strapped to his back. This was built for the GameSeed 2026 game jam.",
-        "My biggest challenge was merging four gameplay systems — a wanted-level mechanic, a roguelike structure, procedural map generation, and Snake-like movement — into one scalable architecture. I restructured team responsibilities across four disciplines and cut scope from four levels to one polished level when we reached the four-week deadline.",
-        "The unified architecture let an 11-person team iterate in parallel. Cutting scope early meant we shipped a polished game that placed Top 61 out of 500+ submissions.",
-        "Prioritizing depth over breadth was harder emotionally than technically. This jam taught me that architecture decisions made in the first few days determine how painful scope cuts are later."
+        "Cloudharbor is a fictional cooperative exploration game about restoring floating islands after a great storm. Players work together to reconnect each island and bring its community back to life.",
+        "For this sample project, the team built a reusable interaction system and a modular level structure so designers could assemble new island challenges without writing code.",
+        "The prototype includes three connected islands and a short playable story, demonstrating how a compact project can communicate its core idea clearly.",
+        "This placeholder entry shows where to describe your contribution, the challenge you addressed, and what you learned."
       ]
     },
     {
-      "title": "AN UNFINISHED GAME — GAME TODAY 2026, SLAFURRY STUDIOS",
-      "subtitle": "TEAM PROJECT (5 members) — Project Lead & Game Programmer",
-      "image": "https://img.youtube.com/vi/_cmhbfIWUXk/hqdefault.jpg",
-      "demo": "https://youtu.be/_cmhbfIWUXk",
-      "download": "https://slafurrystudios.itch.io/an-unfinished-game",
-      "github": "https://github.com/Slafurry-Studios/An-Unfinished-Game",
+      "title": "PAPER TRAILS — SAMPLE DESIGN PROJECT",
+      "subtitle": "FICTIONAL PROJECT — PROJECT DESIGNER",
+      "demo": "https://example.com/paper-trails",
       "paragraphs": [
-        "An Unfinished Game is a 2D narrative platformer about a game studio founder who can't let go of his perfectionist ideals — to the point where those ideals turn against him.",
-        "Around the midpoint of development, I realized the original plan with 20 rooms and the full story wouldn't be finished in time. I restructured the narrative so the story still landed emotionally in 10 rooms instead of 20.",
-        "I also built reminder, Google Drive retrieval, and deployment bots that reduced repetitive manual work across the team by roughly 40%, and introduced Semantic Versioning to keep bug tracking and releases organized.",
-        "The narrative restructuring preserved a complete emotional arc despite losing half the planned content, while automation freed the team to spend more time on the game."
+        "Paper Trails is a fictional narrative puzzle game about a small-town archive. Players organize letters and photographs to uncover how the town changed over several generations.",
+        "The central design challenge was helping players understand relationships between documents without relying on long explanations. A set of visual clues and optional annotations made the archive easier to explore.",
+        "Playtesting with a small group helped simplify the first puzzle and made the discovery process feel more intuitive.",
+        "Use this space to describe a design decision, how you tested it, and how the result changed."
       ]
     },
     {
-      "title": "DIRECTIVE — BULLET HELL JAM, SLAFURRY STUDIOS",
-      "subtitle": "TEAM PROJECT (8 members) — Project Lead & Game Programmer",
-      "image": "https://img.youtube.com/vi/FFWvz2SXUBI/hqdefault.jpg",
-      "demo": "https://youtu.be/FFWvz2SXUBI",
-      "download": "https://lordzaini.itch.io/directive",
-      "github": "https://github.com/Slafurry-Studios/Directive",
+      "title": "LITTLE GREENHOUSE — SAMPLE WEB APP",
+      "subtitle": "FICTIONAL PROJECT — FRONT-END DEVELOPER",
+      "demo": "https://example.com/little-greenhouse",
+      "github": "https://github.com/example/little-greenhouse",
       "paragraphs": [
-        "Directive is a top-down 2D bullet hell shooter built for Bullet Hell Jam. The goal was engaging gameplay backed by serious optimization, staying smooth even with hundreds of bullets on screen.",
-        "I led four programmers working in parallel, designing an architecture that let each person build independently. I optimized bullet collision with Boxcast2D, implemented a sprite atlas to reduce draw calls, and built a controller-based AI system separating decision-making from action.",
-        "These optimizations took the game from roughly 15 FPS to a stable 60 FPS under heavy bullet loads.",
-        "This project taught me to profile before optimizing: performance is usually about choosing the right data structures and algorithms for the bottleneck."
-      ]
-    },
-    {
-      "title": "OMNI-GEAR PROTOCOL — GAMEDEV.JS JAM, SLAFURRY STUDIOS",
-      "subtitle": "TEAM PROJECT (8 members) — Project Lead & Game Programmer",
-      "image": "https://img.youtube.com/vi/N1nhfBNI0qo/hqdefault.jpg",
-      "demo": "https://youtu.be/N1nhfBNI0qo",
-      "download": "https://lordzaini.itch.io/omni-gear-protocol",
-      "github": "https://github.com/Slafurry-Studios/Omni-Gear-Protocol",
-      "paragraphs": [
-        "Omni-Gear Protocol is a physics platformer where a robot shell depends on three specialized Cogs to move and interact with the world. Built for Gamedev.js Jam, it was released open-source with full documentation.",
-        "With the team spread across three countries, I wrote documentation so the level designer could build puzzles independently, reviewed pull requests with actionable feedback, and aligned the team through progress and testing videos across time zones.",
-        "The puzzle-mobility mechanic scaled across many levels without constant programmer intervention, and the documentation kept the project usable after the jam.",
-        "Leading a distributed team taught me that documentation is the infrastructure that lets asynchronous teams function."
+        "Little Greenhouse is a fictional responsive web app that helps users track houseplants and remember their care routines.",
+        "The interface groups plants by room and makes upcoming tasks visible at a glance. A lightweight local data model keeps the prototype usable without requiring an account.",
+        "The project demonstrates responsive layout, accessible form controls, and clear empty states for users setting up their collection.",
+        "Replace this sample with a short summary of your project, your role, its outcome, and a reflection."
       ]
     }
   ]

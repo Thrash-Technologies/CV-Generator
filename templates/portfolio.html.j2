@@ -34,6 +34,10 @@
   .project-copy p { margin-bottom: 16px; }
   .project-copy p:last-child { margin-bottom: 0; }
   .project-image { display: block; width: 100%; max-height: 230px; object-fit: cover; margin-bottom: 16px; }
+  .project-image.placeholder {
+    min-height: 170px; background: #eef0f2; color: #626b75;
+    display: grid; place-items: center; font-size: 13px;
+  }
   .links { list-style: none; }
   .links li { margin-bottom: 12px; }
   .links strong { color: var(--heading); }
@@ -55,7 +59,8 @@
       {% for paragraph in project.paragraphs %}<p>{{ paragraph }}</p>{% endfor %}
     </div>
     <aside class="project-aside">
-      {% if project.image %}<img class="project-image" src="{{ project.image }}" alt="{{ project.title }}">{% endif %}
+      {% if project.image %}<img class="project-image" src="{{ project.image }}" alt="{{ project.title }}">
+      {% else %}<div class="project-image placeholder">Project image</div>{% endif %}
       <ul class="links">
         {% if project.demo %}<li><strong>Demo:</strong> <a href="{{ project.demo }}">{{ project.demo }}</a></li>{% endif %}
         {% if project.download %}<li><strong>Download:</strong> <a href="{{ project.download }}">{{ project.download }}</a></li>{% endif %}

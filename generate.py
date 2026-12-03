@@ -21,6 +21,8 @@ from jinja2 import Environment, FileSystemLoader, select_autoescape
 ROOT = Path(__file__).parent
 DEFAULT_THEME = {"bg": "#2d2d2d", "text": "#d9d9d9", "heading": "#fafafa",
                  "accent": "#fed001", "font": "DM Sans", "base_size": 12.6}
+PORTFOLIO_THEME = {"bg": "#ffffff", "text": "#333333", "heading": "#222222",
+                   "accent": "#d0a900"}
 
 
 def render_html(data: dict, template: str | None = None) -> str:
@@ -28,7 +30,10 @@ def render_html(data: dict, template: str | None = None) -> str:
     if template is None:
         templates = {"resume": "resume.html.j2", "portfolio": "portfolio.html.j2"}
         template = templates.get(data.get("layout"), "cv.html.j2")
-    data["theme"] = {**DEFAULT_THEME, **data.get("theme", {})}
+    theme_defaults = {**DEFAULT_THEME}
+    if data.get("layout") == "portfolio":
+        theme_defaults.update(PORTFOLIO_THEME)
+    data["theme"] = {**theme_defaults, **data.get("theme", {})}
     data.setdefault("meta", {})
     env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                       autoescape=select_autoescape(["html", "j2"]))
