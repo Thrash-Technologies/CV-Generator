@@ -1,0 +1,67 @@
+{
+  "layout": "resume",
+  "meta": {
+    "title": "Resume",
+    "author": "Alex Example"
+  },
+  "theme": {
+    "bg": "#2d2d2d",
+    "text": "#d9d9d9",
+    "heading": "#fafafa",
+    "accent": "#fed001",
+    "font": "DM Sans",
+    "base_size": 12.6
+  },
+  "profile": {
+    "name": "Alex Example",
+    "role": "Software Engineer",
+    "email": "alex@example.com",
+    "phone": "+00-000-0000-0000",
+    "location": "Example City",
+    "website": "https://example.dev",
+    "linkedin": "https://linkedin.com/in/example",
+    "github": "https://github.com/example"
+  },
+  "summary": "Software engineer with experience building reliable applications, collaborating across teams, and delivering projects from initial design through release.",
+  "skills": [
+    {
+      "category": "Programming",
+      "items": ["Python", "JavaScript", "C#"]
+    },
+    {
+      "category": "Tools",
+      "items": ["Git", "Linux", "Playwright"]
+    }
+  ],
+  "experience": [
+    {
+      "company": "EXAMPLE STUDIO",
+      "role": "Software Engineer",
+      "location": "Remote",
+      "date": "Jan 2025 — Present",
+      "bullets": [
+        "Delivered maintainable product features in collaboration with design and engineering teams.",
+        "Improved team workflows by documenting shared processes and automating repetitive tasks."
+      ]
+    }
+  ],
+  "projects": [
+    {
+      "name": "Example Project",
+      "role": "Project Lead",
+      "date": "2024",
+      "bullets": [
+        "Coordinated a small team to deliver a polished project within a fixed deadline.",
+        "Designed a modular implementation that allowed contributors to work in parallel."
+      ]
+    }
+  ],
+  "education": [
+    {
+      "school": "Example University",
+      "degree": "Bachelor of Science in Computer Science",
+      "date": "2021–2025",
+      "details": "Graduated with honors."
+    }
+  ]
+}

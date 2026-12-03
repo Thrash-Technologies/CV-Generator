@@ -140,8 +140,20 @@
   .cardhead .flabel { color: var(--accent); }
 
   .addbar { display: flex; gap: 7px; align-items: center; }
+  .addbar[hidden], details[hidden] { display: none; }
   .addbar select { flex: 1; }
   .addbar button { width: auto; flex: none; }
+  .type-picker {
+    grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; color: var(--muted); font-size: 12px; font-weight: 700;
+  }
+  .type-picker select {
+    width: auto; min-width: 130px; font: inherit; font-size: 13px;
+    background: #171717; color: var(--text); border: 1px solid var(--border);
+    border-radius: 6px; padding: 7px 9px;
+  }
+  .resume-section { display: flex; flex-direction: column; gap: 9px; }
+  .resume-title { color: var(--accent); font-size: 11.5px; font-weight: 800; text-transform: uppercase; }
 
   .empty { color: var(--muted); font-size: 13px; text-align: center; padding: 14px; border: 1px dashed var(--border); border-radius: 8px; }
 
@@ -197,7 +209,7 @@
 <body>
 
 <header>
-  <h1>CV <span>Generator</span></h1>
+  <h1>CV &amp; Resume <span>Generator</span></h1>
   <p>Fill the form → A4 PDF — runs entirely in your browser</p>
   <div class="badge">No server · No upload</div>
 </header>
@@ -205,8 +217,14 @@
 <main>
   <aside>
     <div class="actions">
+      <label class="type-picker">Document
+        <select id="document-type" aria-label="Document type">
+          <option value="cv">CV</option>
+          <option value="resume">Resume</option>
+        </select>
+      </label>
       <button id="btn-example" title="Load the sample data">Load example</button>
-      <label class="filebtn" title="Open a CV JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
+      <label class="filebtn" title="Open a CV or resume JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
       <button id="btn-download" title="Save your data as a JSON file">Download JSON</button>
       <button id="btn-reset" title="Clear browser-stored data">Reset</button>
       <button class="primary" id="btn-print">Save as PDF</button>
@@ -220,15 +238,12 @@
 
     <!-- ============ FORM ============ -->
     <div class="pane active" id="pane-form">
-      <div id="f-id">
-        <div class="field"><label>Full name</label><input data-path="header.name" placeholder="Jane Doe"></div>
-        <div class="field"><label>Tagline / professional title</label><input data-path="header.tagline" placeholder="Lead Game Developer"></div>
-      </div>
+      <div id="f-id"></div>
 
-      <span class="flabel">Sections</span>
+      <span class="flabel" id="content-label">Sections</span>
       <div id="sections-form"></div>
 
-      <div class="addbar">
+      <div class="addbar" id="addbar">
         <select id="add-type" aria-label="Section type">
           <option value="entries">Experience / project / education (entries)</option>
           <option value="paragraph">Paragraph (about me)</option>
@@ -239,7 +254,7 @@
         <button id="btn-add-section" class="mini" data-act="add-section">+ Add</button>
       </div>
 
-      <details class="help">
+      <details class="help" id="data-help">
         <summary>Data structure reference (for the JSON tab)</summary>
         <table>
           <tr><td>contact</td><td>Two-column contact info — <code>columns: [[{label, value, url?}]]</code></td></tr>
@@ -287,7 +302,7 @@
   </aside>
 
   <section id="preview-wrap">
-    <div id="placeholder">Your CV preview appears here.<br>Fill the form on the left to get started.</div>
+    <div id="placeholder">Your document preview appears here.<br>Fill the form on the left to get started.</div>
     <div id="stage" hidden><iframe id="preview" title="CV preview"></iframe></div>
   </section>
 </main>

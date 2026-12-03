@@ -1,8 +1,8 @@
 <div align="left">
 
-# CV Generator
+# CV & Resume Generator
 
-**Turn a single JSON file into a dark-themed, gold-accented A4 PDF resume.**
+**Turn JSON data into a dark-themed, gold-accented A4 CV or resume.**
 
 ![Python](https://img.shields.io/badge/Python-fed001?style=for-the-badge&logo=python&logoColor=1a1a00)
 ![Jinja2](https://img.shields.io/badge/Jinja2-2d2d2d?style=for-the-badge&logo=jinja&logoColor=fed001)
@@ -25,7 +25,8 @@
 
 ## Features
 
-- **Data separated from design**: CV content lives in JSON, presentation lives in the template.
+- **Two document layouts**: keep the flexible section-based CV or create a structured resume.
+- **Data separated from design**: content lives in JSON, presentation lives in its template.
 - **Real text**: the generated PDF can be selected/copied and is ATS-friendly — not an image.
 - **Active links** for email, GitHub, portfolio, and more.
 - **Smart page breaks**: a single entry is never split across pages.
@@ -50,17 +51,25 @@ The default font is [DM Sans](https://fonts.google.com/specimen/DM+Sans). Instal
 ```bash
 # 1. Copy the sample data, then fill it in with your own
 cp data/example.json data/my-cv.json
+cp data/example-resume.json data/my-resume.json
 
 # 2. Generate
 python generate.py data/my-cv.json              # -> output/my-cv.pdf
 python generate.py data/my-cv.json -o cv.pdf    # specify output path
 python generate.py data/my-cv.json --html       # also keep the HTML file
+python generate.py data/my-resume.json          # layout selected by its "layout": "resume"
 ```
+
+Resume JSON uses a profile and dedicated content arrays (`experience`, `projects`,
+`education`, and grouped `skills`). Start with `data/example-resume.json`; the existing
+`data/example.json` and CV format remain unchanged. Documents without `"layout": "resume"`
+continue to use the original CV template.
 
 ## Web version (GitHub Pages)
 
-The repo doubles as a static website: `index.html` + `app.js` render the same Jinja template **entirely in your browser** (via [nunjucks](https://mozilla.github.io/nunjucks/)) — no server, no upload.
+The repo doubles as a static website: `index.html` + `app.js` render each document's Jinja-compatible template **entirely in your browser** (via [nunjucks](https://mozilla.github.io/nunjucks/)) — no server, no upload.
 
+- **CV and resume layouts** — switch document types; each has its own sample and local save
 - **Live preview** — edits apply as you type
 - **Theme editor** — colors, font, and base size via UI controls (writes to the JSON)
 - **Save as PDF** — uses the browser print dialog → *"Save as PDF"* (A4). Output is real selectable text, same as the CLI
@@ -85,7 +94,7 @@ python -m http.server 8000     # then open http://localhost:8000
 
 ## Data structure
 
-The order of sections in the CV follows the order of the `sections` array.
+The CV layout uses sections in the order of the `sections` array:
 
 | Type | Content | Fields |
 |---|---|---|
@@ -112,6 +121,21 @@ Example section:
 }
 ```
 
+The resume layout uses a separate top-level shape:
+
+| Key | Content | Fields |
+|---|---|---|
+| `layout` | Selects resume rendering | `"resume"` |
+| `profile` | Name, role, and contact details | `name`, `role`, `email`, `phone`, `location`, `website`, `linkedin`, `github` |
+| `summary` | Professional profile | String |
+| `skills` | Grouped skills | `[{category, items: ["..."]}]` |
+| `experience` | Work history | `[{company, role?, location?, date?, bullets?}]` |
+| `projects` | Selected projects | `[{name, role?, date?, bullets?}]` |
+| `education` | Education history | `[{school, degree?, date?, details?}]` |
+
+Use `data/example-resume.json` as a complete resume example. Both document types accept
+the same optional `theme` object.
+
 ## Theme
 
 ```json
@@ -125,7 +149,8 @@ Example section:
 }
 ```
 
-All keys are optional. To change the layout, edit `templates/cv.html.j2`.
+All keys are optional. To change the CV layout, edit `templates/cv.html.j2`; edit
+`templates/resume.html.j2` for the resume layout.
 
 ## Project structure
 
@@ -134,9 +159,11 @@ cv-generator/
 ├── index.html               # web app UI (GitHub Pages entry point)
 ├── app.js                   # client-side renderer (nunjucks + preview + print)
 ├── generate.py              # JSON -> HTML -> PDF (CLI)
-├── templates/cv.html.j2     # presentation template (shared by CLI & web)
+├── templates/cv.html.j2     # CV presentation (shared by CLI & web)
+├── templates/resume.html.j2 # resume presentation (shared by CLI & web)
 ├── data/
-│   └── example.json         # sample data (fictional)
+│   ├── example.json         # CV sample data (fictional)
+│   └── example-resume.json  # resume sample data (fictional)
 ├── docs/                    # screenshots for README
 ├── requirements.txt
 ├── LICENSE                  # GPL-3.0
@@ -158,7 +185,7 @@ The CV (PDF) you produce with this tool is entirely yours and is not covered by 
 
 ## Privacy
 
-`.gitignore` already excludes `data/*.json` (except `example.json`) and `output/`, so personal data and generated PDFs are never committed. Local libraries (`venv/`, `node_modules/`, `__pycache__/`, etc.) are also ignored.
+`.gitignore` already excludes `data/*.json` (except the public sample files) and `output/`, so personal data and generated PDFs are never committed. Local libraries (`venv/`, `node_modules/`, `__pycache__/`, etc.) are also ignored.
 
 The web version never sends your data anywhere: everything runs client-side, and your CV JSON is stored only in your browser's `localStorage` (clear it with the **Reset** button).
 

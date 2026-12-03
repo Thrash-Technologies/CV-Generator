@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- Resume Generator (c) 2026 Muhammad Zaini - GPL-3.0-or-later. See LICENSE. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>{{ meta.title | default("Resume") }}</title>
+<style>
+  :root {
+    --bg: {{ theme.bg }};
+    --text: {{ theme.text }};
+    --heading: {{ theme.heading }};
+    --accent: {{ theme.accent }};
+    --font: "{{ theme.font }}", "Inter", "Helvetica Neue", Arial, sans-serif;
+    --base: {{ theme.base_size }}px;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--bg); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  body {
+    background: var(--bg); color: var(--text); font-family: var(--font);
+    font-size: var(--base); line-height: 1.5; padding: 38px 48px;
+  }
+  a { color: inherit; text-decoration: underline; overflow-wrap: anywhere; }
+  header { padding-bottom: 20px; border-bottom: 2px solid var(--accent); }
+  header h1 { color: var(--heading); font-size: 30px; line-height: 1.2; }
+  header .role { color: var(--accent); font-size: 17px; font-weight: 700; margin-top: 5px; }
+  .contact { display: flex; flex-wrap: wrap; column-gap: 18px; row-gap: 4px; margin-top: 13px; font-size: 11.5px; }
+  .section { padding-top: 20px; }
+  .section h2 { color: var(--accent); font-size: 13px; letter-spacing: .8px; text-transform: uppercase; margin-bottom: 9px; }
+  .summary { line-height: 1.65; }
+  .skills { display: grid; grid-template-columns: 1fr 1fr; gap: 7px 20px; }
+  .skill strong { color: var(--heading); }
+  .item { margin-bottom: 14px; break-inside: avoid; }
+  .item:last-child { margin-bottom: 0; }
+  .item-head { display: flex; justify-content: space-between; align-items: baseline; gap: 14px; }
+  .item h3 { color: var(--heading); font-size: var(--base); }
+  .date { color: var(--heading); font-size: 11px; font-weight: 700; white-space: nowrap; }
+  .subhead { margin: 2px 0 5px; }
+  ul { list-style: none; }
+  li { position: relative; padding-left: 16px; margin-bottom: 2px; }
+  li::before { content: ""; position: absolute; left: 3px; top: .65em; width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+  @media screen and (max-width: 720px) {
+    body { padding: 28px 24px; }
+    .skills { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>{{ profile.name }}</h1>
+  {% if profile.role %}<div class="role">{{ profile.role }}</div>{% endif %}
+  <div class="contact">
+    {% if profile.email %}<span><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></span>{% endif %}
+    {% if profile.phone %}<span>{{ profile.phone }}</span>{% endif %}
+    {% if profile.location %}<span>{{ profile.location }}</span>{% endif %}
+    {% if profile.website %}<span><a href="{{ profile.website }}">{{ profile.website }}</a></span>{% endif %}
+    {% if profile.linkedin %}<span><a href="{{ profile.linkedin }}">LinkedIn</a></span>{% endif %}
+    {% if profile.github %}<span><a href="{{ profile.github }}">GitHub</a></span>{% endif %}
+  </div>
+</header>
+
+{% if summary %}
+<section class="section">
+  <h2>Profile</h2>
+  <p class="summary">{{ summary }}</p>
+</section>
+{% endif %}
+
+{% if skills %}
+<section class="section">
+  <h2>Skills</h2>
+  <div class="skills">
+    {% for skill in skills %}
+    <div class="skill"><strong>{{ skill.category }}:</strong> {{ skill["items"] | join(", ") }}</div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if experience %}
+<section class="section">
+  <h2>Experience</h2>
+  {% for item in experience %}
+  <article class="item">
+    <div class="item-head"><h3>{{ item.company }}</h3>{% if item.date %}<span class="date">{{ item.date }}</span>{% endif %}</div>
+    {% if item.role or item.location %}<div class="subhead">{{ item.role }}{% if item.role and item.location %} · {% endif %}{{ item.location }}</div>{% endif %}
+    {% if item.bullets %}<ul>{% for bullet in item.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if projects %}
+<section class="section">
+  <h2>Projects</h2>
+  {% for item in projects %}
+  <article class="item">
+    <div class="item-head"><h3>{{ item.name }}</h3>{% if item.date %}<span class="date">{{ item.date }}</span>{% endif %}</div>
+    {% if item.role %}<div class="subhead">{{ item.role }}</div>{% endif %}
+    {% if item.bullets %}<ul>{% for bullet in item.bullets %}<li>{{ bullet }}</li>{% endfor %}</ul>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+
+{% if education %}
+<section class="section">
+  <h2>Education</h2>
+  {% for item in education %}
+  <article class="item">
+    <div class="item-head"><h3>{{ item.school }}</h3>{% if item.date %}<span class="date">{{ item.date }}</span>{% endif %}</div>
+    {% if item.degree %}<div class="subhead">{{ item.degree }}</div>{% endif %}
+    {% if item.details %}<p>{{ item.details }}</p>{% endif %}
+  </article>
+  {% endfor %}
+</section>
+{% endif %}
+</body>
+</html>
