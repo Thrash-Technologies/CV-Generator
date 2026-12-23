@@ -36,8 +36,8 @@
 ## Installation
 
 ```bash
-git clone https://github.com/muhammadzaini213/CV-Generator
-cd cv-generator
+git clone https://github.com/Thrash-Technologies/CV-Generator
+cd CV-Generator
 
 python -m venv venv
 source venv/bin/activate          # Windows: venv\Scripts\activate
