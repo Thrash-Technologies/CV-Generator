@@ -18,7 +18,7 @@ Report it privately by email to the maintainer, Muhammad Zaini, at [muhammadzain
 Please include:
 
 - what the problem is and what an attacker could do with it,
-- the affected part (Android app, desktop app, website, or the build scripts), platform and CV, Resume & Portfolio Generator version (the release tag, e.g. `v0.1.0+1`),
+- the affected part, your browser and operating system, and the CV, Resume & Portfolio Generator version (the release tag, e.g. `v0.1.0+1`),
 - steps to reproduce, or a proof of concept,
 - any fix you have in mind.
 
@@ -26,5 +26,8 @@ You should get a first reply within 7 days. Once the issue is confirmed, a fix g
 
 ## Security model
 
-<!-- Rewrite for the project: what the app is allowed to do (file access, network, input),
-what is known and not a bug, and which kinds of report are in scope. -->
+The web version runs in the browser. It loads nunjucks from a CDN and fonts from Google Fonts, and keeps the document in `localStorage`; the document itself is not uploaded. The command line version reads one JSON file and writes a PDF.
+
+In scope: a JSON document that runs code when opened, and any request that sends the document to a server.
+
+Not a vulnerability: links and image addresses that the author of a document put in it.
