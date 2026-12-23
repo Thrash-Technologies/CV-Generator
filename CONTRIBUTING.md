@@ -16,6 +16,7 @@ Open an [issue](https://github.com/Thrash-Technologies/CV-Generator/issues) and 
 | Path | Content |
 |---|---|
 | `index.html`, `app.js` | Web version (nunjucks) |
+| `history.js` | Undo history, the same file in CV Generator and README Generator |
 | `generate.py` | Command line version (Jinja2 and Playwright) |
 | `templates/` | One template per layout, used by both versions |
 | `data/` | Public example documents |

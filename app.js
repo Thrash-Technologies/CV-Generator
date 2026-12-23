@@ -51,6 +51,8 @@ let data = null;          // parsed document data (single source of truth)
 let saveTimer = null;
 let renderTimer = null;
 let editorTimer = null;
+let editorDirty = false;  // the JSON tab holds text that is not applied yet
+const histories = {};     // one undo history per document type
 let fontsReady = Promise.resolve();
 
 /* ---------------- helpers ---------------- */
@@ -108,6 +110,61 @@ function persist() {
       localStorage.setItem(LAST_LAYOUT_KEY, layoutOf());
     } catch (_) { /* storage full/blocked: preview still works */ }
   }, 300);
+}
+
+/* ---------------- undo ---------------- */
+
+function historyOf(layout = layoutOf()) {
+  if (!histories[layout]) {
+    histories[layout] = createHistory();
+    // Uploading a file replaces the saved document of that type: keep it as the first step.
+    try {
+      const saved = JSON.parse(readStore(STORE_KEYS[layout]));
+      if (saved && layoutOf(saved) === layout) histories[layout].record(JSON.stringify(normalize(saved)));
+    } catch (_) { /* nothing usable saved */ }
+  }
+  return histories[layout];
+}
+
+function record(key = null) {
+  historyOf().record(JSON.stringify(data), key);
+  syncUndoButtons();
+}
+
+function syncUndoButtons() {
+  $("btn-undo").disabled = !editorDirty && !historyOf().canUndo();
+  $("btn-redo").disabled = !historyOf().canRedo();
+}
+
+function travel(step) {
+  if (!data) return;
+  if (editorDirty) {
+    try {
+      loadObject(JSON.parse(editor.value), { fromEditor: true });
+    } catch (_) {
+      restore(historyOf().current());
+      setStatus("Went back to the last valid JSON.", "ok");
+      return;
+    }
+  }
+  const snapshot = historyOf().move(step);
+  if (!snapshot) {
+    setStatus(step < 0 ? "Nothing left to undo." : "Nothing left to redo.", "info");
+    return;
+  }
+  restore(snapshot);
+  setStatus(step < 0 ? "Undone." : "Redone.", "ok");
+}
+
+// Show a snapshot without losing the field and scroll position the user was at.
+function restore(snapshot) {
+  const path = document.activeElement?.dataset?.path;
+  const pane = document.querySelector(".pane.active");
+  const boxes = [];
+  for (let el = pane; el; el = el.parentElement) boxes.push([el, el.scrollTop]);
+  loadObject(JSON.parse(snapshot));
+  if (path) document.querySelector(`[data-path="${path}"]`)?.focus({ preventScroll: true });
+  for (const [el, top] of boxes) el.scrollTop = top;
 }
 
 /* ---------------- preview rendering ---------------- */
@@ -387,14 +444,16 @@ function portfolioForm() {
     <button class="mini" data-act="add-portfolio-project">+ Add project</button>`;
 }
 
-function commit() {
+function commit(key = null) {
   syncEditor();
+  record(key);
   persist();
   scheduleRender();
 }
 
 function syncEditor() {
   editor.value = JSON.stringify(data, null, 2);
+  editorDirty = false;
 }
 
 function syncThemeInputs() {
@@ -407,43 +466,50 @@ function syncThemeInputs() {
   $("th-size").value = theme.base_size;
 }
 
-function loadObject(obj, { save = true, fromEditor = false } = {}) {
-  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
-    throw new Error("the document must be a JSON object ({ … })");
+// Fill in the parts the form relies on.
+function normalize(obj) {
+  obj.layout = layoutOf(obj);
+  if (obj.layout === "resume") {
+    obj.profile = obj.profile || {};
+    obj.experience = obj.experience || [];
+    obj.projects = obj.projects || [];
+    obj.education = obj.education || [];
+    obj.skills = obj.skills || [];
+    for (const item of [...obj.experience, ...obj.projects]) item.bullets = item.bullets || [];
+    for (const item of obj.skills) item.items = item.items || [];
   }
-  clearTimeout(editorTimer); // a pending edit belongs to the previous document
-  data = obj;
-  data.layout = layoutOf(data);
-  $("document-type").value = data.layout;
-  try {
-    localStorage.setItem(LAST_LAYOUT_KEY, data.layout);
-  } catch (_) { /* storage blocked: the selected layout remains in memory */ }
-  if (data.layout === "resume") {
-    data.profile = data.profile || {};
-    data.experience = data.experience || [];
-    data.projects = data.projects || [];
-    data.education = data.education || [];
-    data.skills = data.skills || [];
-    for (const item of [...data.experience, ...data.projects]) item.bullets = item.bullets || [];
-    for (const item of data.skills) item.items = item.items || [];
+  if (obj.layout === "portfolio") {
+    obj.title = obj.title || "PORTFOLIO";
+    obj.projects = obj.projects || [];
+    for (const project of obj.projects) project.paragraphs = project.paragraphs || [];
   }
-  if (data.layout === "portfolio") {
-    data.title = data.title || "PORTFOLIO";
-    data.projects = data.projects || [];
-    for (const project of data.projects) project.paragraphs = project.paragraphs || [];
-  }
-  if (data.layout === "cv") {
-    data.header = data.header || {};
-    data.sections = data.sections || [];
+  if (obj.layout === "cv") {
+    obj.header = obj.header || {};
+    obj.sections = obj.sections || [];
     // sanitize section shapes so the form can rely on them
-    for (const s of data.sections) {
+    for (const s of obj.sections) {
       if (s.type === "entries") s.entries = s.entries || [];
       if (s.type === "groups") s.groups = s.groups || [];
       if (s.type === "contact") s.columns = s.columns || [];
       if (s.type === "bullets") s.items = s.items || [];
     }
   }
-  if (!fromEditor) syncEditor(); // rewriting the text while typing moves the cursor
+  return obj;
+}
+
+function loadObject(obj, { save = true, fromEditor = false } = {}) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    throw new Error("the document must be a JSON object ({ … })");
+  }
+  clearTimeout(editorTimer); // a pending edit belongs to the previous document
+  data = normalize(obj);
+  $("document-type").value = data.layout;
+  try {
+    localStorage.setItem(LAST_LAYOUT_KEY, data.layout);
+  } catch (_) { /* storage blocked: the selected layout remains in memory */ }
+  if (fromEditor) editorDirty = false;
+  else syncEditor(); // rewriting the text while typing moves the cursor
+  record(fromEditor ? "json" : null);
   syncThemeInputs();
   renderForm();
   if (save) persist();
@@ -452,6 +518,8 @@ function loadObject(obj, { save = true, fromEditor = false } = {}) {
 
 function applyEditor() {
   clearTimeout(editorTimer);
+  editorDirty = true;
+  syncUndoButtons();
   editorTimer = setTimeout(() => {
     try {
       const obj = JSON.parse(editor.value);
@@ -466,7 +534,7 @@ function applyEditor() {
 /* ---------------- actions ---------------- */
 
 function confirmReplace() {
-  return !data || confirm(`Replace the current ${layoutOf()} with the example? Download the JSON first if you want to keep it.`);
+  return !data || confirm(`Replace the current ${layoutOf()} with the example? You can undo this until you close the page.`);
 }
 
 async function loadExample(layout = layoutOf()) {
@@ -522,7 +590,7 @@ function wire() {
     if (!el.dataset || !el.dataset.path || !data) return;
     const value = el.dataset.lines !== undefined ? splitLines(el.value) : el.value;
     setPath(data, el.dataset.path, value);
-    commit();
+    commit(el.dataset.path);
   });
 
   // form: structural actions -> rebuild
@@ -626,9 +694,7 @@ function wire() {
       let value = input.value;
       if (key === "base_size") value = parseFloat(value) || DEFAULT_THEME.base_size;
       data.theme = { ...(data.theme || {}), [key]: value };
-      syncEditor();
-      persist();
-      scheduleRender();
+      commit(`theme.${key}`);
     };
     input.addEventListener("input", handler);
   });
@@ -677,6 +743,21 @@ function wire() {
       setStatus(`Cannot load file: ${err.message}`, "err");
     }
     e.target.value = "";
+  });
+
+  $("btn-undo").addEventListener("click", () => travel(-1));
+  $("btn-redo").addEventListener("click", () => travel(1));
+  document.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key === "Enter" && data) {
+      e.preventDefault();
+      savePdf();
+      return;
+    }
+    const step = undoKey(e);
+    // The JSON tab is plain text: there the browser's own undo is more exact.
+    if (!step || e.target === editor) return;
+    e.preventDefault();
+    travel(step);
   });
 
   window.addEventListener("resize", fitPreview);
