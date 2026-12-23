@@ -231,6 +231,11 @@
     aside { width: 100%; height: 50%; border-right: 0; border-bottom: 1px solid var(--border); }
     #preview-wrap { padding: 14px 8px; }
   }
+.site-back { text-decoration: none; white-space: nowrap; }
+.site-back:hover { color: var(--accent); border-color: var(--accent); }
+@media (max-width: 700px) {
+  header h1 { font-size: 13px; letter-spacing: .04em; }
+}
 </style>
 </head>
 <body>
@@ -238,7 +243,7 @@
 <header>
   <h1>CV, Resume &amp; Portfolio <span>Generator</span></h1>
   <p>Fill the form → A4 PDF — runs entirely in your browser</p>
-  <div class="badge">No server · No upload</div>
+  <a class="badge site-back" href="https://thrash-technologies.github.io/Official-Website/" target="_blank" rel="noopener noreferrer" title="Back to the Thrash Technologies official website" data-site-link>← Official Website</a>
 </header>
 
 <main>
@@ -251,11 +256,13 @@
           <option value="portfolio">Portfolio</option>
         </select>
       </label>
+      <button id="btn-undo" title="Undo (Ctrl+Z)" disabled>↶ Undo</button>
+      <button id="btn-redo" title="Redo (Ctrl+Shift+Z)" disabled>↷ Redo</button>
       <button id="btn-example" title="Load the sample data">Load example</button>
       <label class="filebtn" title="Open a CV, resume, or portfolio JSON file">Upload JSON<input type="file" id="file-input" accept=".json,application/json"></label>
       <button id="btn-download" title="Save your data as a JSON file">Download JSON</button>
       <button id="btn-reset" title="Clear browser-stored data">Reset</button>
-      <button class="primary" id="btn-print">Save as PDF</button>
+      <button class="primary" id="btn-print" title="Save as PDF (Ctrl+Enter)">Save as PDF</button>
     </div>
 
     <div class="tabs">
@@ -336,6 +343,7 @@
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/nunjucks@3.2.4/browser/nunjucks.min.js"></script>
+<script src="history.js"></script>
 <script src="app.js"></script>
 </body>
 </html>

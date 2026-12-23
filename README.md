@@ -83,8 +83,9 @@ The repo doubles as a static website: `index.html` + `app.js` render each docume
 
 - **CV, resume, and portfolio layouts** — switch document types; each has its own sample and local save
 - **Live preview** — edits apply as you type
+- **Undo and redo** — `Ctrl+Z` and `Ctrl+Shift+Z` (or the buttons) cover typing, deleted sections, theme, uploads and Reset, until you close the page
 - **Theme editor** — colors, font, and base size via UI controls (writes to the JSON)
-- **Save as PDF** — uses the browser print dialog → *"Save as PDF"* (A4). Output is real selectable text, same as the CLI
+- **Save as PDF** — uses the browser print dialog (`Ctrl+Enter`) → *"Save as PDF"* (A4). Output is real selectable text, same as the CLI
 - **Your data stays local** — autosaved to `localStorage`; upload/download JSON files as you like
 
 ### Deploy to GitHub Pages
@@ -175,6 +176,7 @@ All keys are optional. Edit the corresponding file in `templates/` to change a l
 ```
 cv-generator/
 ├── index.html               # web app UI (GitHub Pages entry point)
+├── history.js               # undo history
 ├── app.js                   # client-side renderer (nunjucks + preview + print)
 ├── generate.py              # JSON -> HTML -> PDF (CLI)
 ├── templates/cv.html.j2     # CV presentation (shared by CLI & web)
