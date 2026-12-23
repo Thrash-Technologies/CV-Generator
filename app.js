@@ -50,6 +50,7 @@ let templateSrc = {};
 let data = null;          // parsed document data (single source of truth)
 let saveTimer = null;
 let renderTimer = null;
+let editorTimer = null;
 let fontsReady = Promise.resolve();
 
 /* ---------------- helpers ---------------- */
@@ -93,6 +94,11 @@ function setStatus(msg, kind = "info") {
 }
 
 /* ---------------- storage ---------------- */
+
+// Reading or writing localStorage throws when the browser blocks storage.
+function readStore(key) {
+  try { return localStorage.getItem(key); } catch (_) { return null; }
+}
 
 function persist() {
   clearTimeout(saveTimer);
@@ -401,7 +407,11 @@ function syncThemeInputs() {
   $("th-size").value = theme.base_size;
 }
 
-function loadObject(obj, { save = true } = {}) {
+function loadObject(obj, { save = true, fromEditor = false } = {}) {
+  if (!obj || typeof obj !== "object" || Array.isArray(obj)) {
+    throw new Error("the document must be a JSON object ({ … })");
+  }
+  clearTimeout(editorTimer); // a pending edit belongs to the previous document
   data = obj;
   data.layout = layoutOf(data);
   $("document-type").value = data.layout;
@@ -433,7 +443,7 @@ function loadObject(obj, { save = true } = {}) {
       if (s.type === "bullets") s.items = s.items || [];
     }
   }
-  syncEditor();
+  if (!fromEditor) syncEditor(); // rewriting the text while typing moves the cursor
   syncThemeInputs();
   renderForm();
   if (save) persist();
@@ -441,12 +451,11 @@ function loadObject(obj, { save = true } = {}) {
 }
 
 function applyEditor() {
-  clearTimeout(renderTimer);
-  renderTimer = setTimeout(() => {
+  clearTimeout(editorTimer);
+  editorTimer = setTimeout(() => {
     try {
       const obj = JSON.parse(editor.value);
-      loadObject(obj, { save: false });
-      persist();
+      loadObject(obj, { fromEditor: true });
       setStatus("Preview updated.", "ok");
     } catch (err) {
       setStatus(`Invalid JSON — ${err.message} (showing last valid preview)`, "err");
@@ -455,6 +464,10 @@ function applyEditor() {
 }
 
 /* ---------------- actions ---------------- */
+
+function confirmReplace() {
+  return !data || confirm(`Replace the current ${layoutOf()} with the example? Download the JSON first if you want to keep it.`);
+}
 
 async function loadExample(layout = layoutOf()) {
   try {
@@ -620,12 +633,16 @@ function wire() {
     input.addEventListener("input", handler);
   });
 
-  $("btn-example").addEventListener("click", loadExample);
+  $("btn-example").addEventListener("click", () => {
+    if (confirmReplace()) loadExample();
+  });
   $("btn-download").addEventListener("click", downloadJson);
   $("btn-print").addEventListener("click", savePdf);
 
   $("btn-reset").addEventListener("click", () => {
-    localStorage.removeItem(storeKey());
+    if (!confirmReplace()) return;
+    clearTimeout(saveTimer);
+    try { localStorage.removeItem(storeKey()); } catch (_) { /* storage blocked */ }
     loadExample();
   });
 
@@ -637,7 +654,7 @@ function wire() {
       } catch (_) { /* storage full/blocked: the in-memory document remains usable */ }
     }
     const layout = e.target.value;
-    const saved = localStorage.getItem(STORE_KEYS[layout]);
+    const saved = readStore(STORE_KEYS[layout]);
     if (saved) {
       try {
         loadObject(JSON.parse(saved), { save: false });
@@ -687,10 +704,9 @@ async function init() {
   }
 
   // restore last session, else example data
-  const preferredLayout = localStorage.getItem(LAST_LAYOUT_KEY);
-  const stored = (STORE_KEYS[preferredLayout] && localStorage.getItem(STORE_KEYS[preferredLayout]))
-    || localStorage.getItem(STORE_KEYS.cv)
-    || localStorage.getItem(STORE_KEYS.resume);
+  const preferredKey = STORE_KEYS[readStore(LAST_LAYOUT_KEY)];
+  const stored = [preferredKey, STORE_KEYS.cv, STORE_KEYS.resume, STORE_KEYS.portfolio]
+    .filter(Boolean).map(readStore).find(Boolean);
   if (stored) {
     try {
       loadObject(JSON.parse(stored), { save: false });
