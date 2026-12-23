@@ -28,8 +28,8 @@ def render_html(data: dict, template: str | None = None) -> str:
     if template is None:
         templates = {"resume": "resume.html.j2", "portfolio": "portfolio.html.j2"}
         template = templates.get(data.get("layout"), "cv.html.j2")
-    data["theme"] = {**DEFAULT_THEME, **data.get("theme", {})}
-    data.setdefault("meta", {})
+    data["theme"] = {**DEFAULT_THEME, **(data.get("theme") or {})}
+    data["meta"] = data.get("meta") or {}
     env = Environment(loader=FileSystemLoader(ROOT / "templates"),
                       autoescape=select_autoescape(["html", "j2"]))
     return env.get_template(template).render(**data)
@@ -67,7 +67,7 @@ def main():
     out.parent.mkdir(parents=True, exist_ok=True)
     html_path = out.with_suffix(".html")
     html_path.write_text(render_html(data), encoding="utf-8")
-    meta = data.get("meta", {})
+    meta = data.get("meta") or {}
     html_to_pdf(html_path, out, meta.get("title", "Resume"), meta.get("author", ""))
     if not a.html:
         html_path.unlink()
